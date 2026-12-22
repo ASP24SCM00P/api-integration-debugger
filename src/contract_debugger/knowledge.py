@@ -350,3 +350,69 @@ def diagnose(entry: dict, violations: list, spec=None,
             "Raise the issue with timings; set client timeouts from "
             "measured p95."))
     return findings
+
+
+def diagnose_unmatched(entry: dict) -> list:
+    """Diagnosis for entries matching no contract endpoint.
+
+    Environment failures often happen before contract matching is
+    possible: CORS preflights, blocked requests, redirects, gateway
+    pages. Those still deserve an explanation.
+    """
+    findings = []
+    req = {k.lower(): v for k, v in
+           entry.get("request_headers", {}).items()}
+    res = {k.lower(): v for k, v in
+           entry.get("response_headers", {}).items()}
+    status = entry.get("status")
+    is_preflight = entry.get("method") == "OPTIONS" and \
+        "access-control-request-method" in req
+    if is_preflight:
+        acao = res.get("access-control-allow-origin")
+        if not acao:
+            findings.append(_finding(
+                "CORS preflight failed — browser blocked the call",
+                "environment",
+                "Before a cross-origin call with custom headers, "
+                "the browser sends an OPTIONS preflight. The API "
+                "must answer with Access-Control-Allow-Origin "
+                "(and allow the method/headers) or the browser "
+                "kills the real request before it is sent.",
+                [f"Preflight got HTTP {status} with no "
+                 "Access-Control-Allow-Origin header",
+                 "API has no CORS configuration (common for "
+                 "server-to-server APIs called from a browser)",
+                 "Origin not on the API's CORS allowlist"],
+                ["Read the preflight response headers in the "
+                 "capture — look for Access-Control-Allow-*",
+                 "Try the same call with curl: if it works there, "
+                 "it is CORS, not the API",
+                 "Check which Origin the browser sent"],
+                "Add CORS configuration on the API for this origin, "
+                "or route browser calls through your own backend. "
+                "The API itself is probably fine."))
+        else:
+            findings.append(_finding(
+                "CORS preflight passed", "environment",
+                f"Preflight approved origin {acao}; the real "
+                "request should follow.",
+                ["If the real request still failed, the problem "
+                 "is downstream of CORS"],
+                ["Find the following non-OPTIONS entry"],
+                "Debug the real request, not CORS."))
+    findings += diagnose(entry, [])
+    if not findings:
+        findings.append(_finding(
+            "No contract endpoint matched", "environment",
+            "This traffic is outside the spec: different host, "
+            "path, or API version than the contract describes.",
+            ["Wrong environment base URL",
+             "Spec is for a different API/version than the capture",
+             "Third-party traffic (analytics, fonts) in the same "
+             "capture"],
+            ["Compare the captured URL against spec servers + "
+             "paths",
+             "Filter the capture to the API host before saving"],
+            "Point the tool at the right spec, or ignore if this "
+            "is third-party noise."))
+    return findings

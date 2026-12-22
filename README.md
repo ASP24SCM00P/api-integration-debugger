@@ -132,3 +132,21 @@ required scopes, and flags a missing Authorization header in the
 capture), field descriptions/examples/formats quoted into
 expectations, declared error-response descriptions, and spec
 server URLs compared against the captured URL on 404.
+
+## Slice 6: diagnose unmatched entries
+
+Environment failures often happen before contract matching is
+possible. Entries matching no endpoint are now diagnosed instead of
+skipped: CORS preflight failures (OPTIONS without
+Access-Control-Allow-Origin — the browser killed the real request),
+blocked/no-response calls, redirects, gateway HTML, and plain
+wrong-spec/wrong-environment traffic.
+
+## Slice 7: hover glossary (Dumb It Down, in the report)
+
+Beginners stall on words like "preflight" mid-diagnosis. Glossary
+terms in the report get a dotted underline; hovering or tapping
+shows a plain-English explanation — meaning first, no word salad —
+with a tiny diagram where it helps (preflight). Terms live in
+`glossary.py` and are meant to be edited as real users ask
+questions.

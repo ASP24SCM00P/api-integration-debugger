@@ -40,62 +40,78 @@
   pre span { display: block; }
   pre span.bad { background: rgba(255, 80, 80, .25);
                   border-radius: 3px; }
+  .gloss { border-bottom: 1.5px dotted #6a6ae0; cursor: help;
+            position: relative; }
+  .gloss-tip { display: none; position: absolute; left: 0;
+                bottom: 1.4em; z-index: 10; width: 320px;
+                background: #14141f; color: #f0f0f8;
+                border-radius: 10px; padding: .8rem .9rem;
+                font-size: .88rem; line-height: 1.5;
+                font-weight: 400; text-align: left;
+                box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  .gloss-tip code { display: block; background: #23233a;
+                     border-radius: 6px; padding: .5rem .6rem;
+                     font-size: .8rem; white-space: normal; }
+  .gloss:hover .gloss-tip, .gloss:focus .gloss-tip {
+                display: block; }
 </style>
 </head>
 <body>
 <h1>Swagger Petstore - OpenAPI 3.0 — contract report</h1>
+<p class="muted">Dotted-underlined words have plain-English explanations — hover or tap them.</p>
 <div class="cards">
-  <div class="card"><div class="num">1</div>
-    <div class="label">entries matched (of 1)</div></div>
-  <div class="card"><div class="num">3</div>
-    <div class="label">contract violations</div></div>
   <div class="card"><div class="num">0</div>
+    <div class="label">entries matched (of 2)</div></div>
+  <div class="card"><div class="num">0</div>
+    <div class="label">contract violations</div></div>
+  <div class="card"><div class="num">2</div>
     <div class="label">clean entries</div></div>
 </div>
 
 <section>
-  <h2>POST /pet
-    <span class="badge fail">3 violation(s)</span></h2>
-  <p class="muted">https://petstore3.swagger.io/api/v3/pet &middot; HTTP 400</p>
-  <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>request</td><td><code>photoUrls</code></td><td>missing</td><td>present</td><td>absent</td></tr>
-<tr><td>request</td><td><code>id</code></td><td>type</td><td>integer</td><td>string &#x27;not-a-number&#x27;</td></tr>
-<tr><td>request</td><td><code>status</code></td><td>enum</td><td>one of [&#x27;available&#x27;, &#x27;pending&#x27;, &#x27;sold&#x27;]</td><td>&#x27;banana&#x27;</td></tr></tbody></table>
+  <h2>GET (unmatched)
+    <span class="badge ok">clean</span></h2>
+  <p class="muted">https://www.google.com/search?q=test &middot; HTTP 0</p>
+  
   <h3>Diagnosis</h3>
     <div class="finding">
-      <h4>Required field &#x27;photoUrls&#x27; is missing
-        <span class="badge cat">contract</span></h4>
-      <p><strong>What the API expects:</strong> The API expects &#x27;photoUrls&#x27; to always be present in the request.</p>
-      <p><strong>Likely causes</strong></p><ul><li>Field renamed upstream (camelCase vs snake_case is the classic)</li><li>Payload built from a partial object / optional in the client model but required in the contract</li><li>Different API version than the contract describes</li></ul>
-      <p><strong>Check next</strong></p><ul><li>Search the payload for a similarly named field</li><li>Compare the client model against the spec schema</li><li>Confirm which API version the environment runs</li></ul>
-      <p><strong>Fix:</strong> Send &#x27;photoUrls&#x27;, or align the client model with the contract.</p>
-    </div>
-    <div class="finding">
-      <h4>Field &#x27;id&#x27; has the wrong type
-        <span class="badge cat">contract</span></h4>
-      <p><strong>What the API expects:</strong> The API expects integer for &#x27;id&#x27;; it received string &#x27;not-a-number&#x27;. Spec example: 10. Format: int64.</p>
-      <p><strong>Likely causes</strong></p><ul><li>Value serialized from a form, query string, or env var — everything arrives as a string</li><li>ID/amount handled as string in one system, number in another</li><li>JSON built by string concatenation instead of a serializer</li></ul>
-      <p><strong>Check next</strong></p><ul><li>Log the payload type at the call site, not just the value</li><li>Check whether an intermediate proxy re-serializes numbers as strings</li></ul>
-      <p><strong>Fix:</strong> Convert &#x27;id&#x27; to integer before sending.</p>
-    </div>
-    <div class="finding">
-      <h4>Field &#x27;status&#x27; is outside the allowed values
-        <span class="badge cat">contract</span></h4>
-      <p><strong>What the API expects:</strong> The API only accepts one of [&#x27;available&#x27;, &#x27;pending&#x27;, &#x27;sold&#x27;] for &#x27;status&#x27;; it received &#x27;banana&#x27;. Spec says: &quot;pet status in the store&quot;.</p>
-      <p><strong>Likely causes</strong></p><ul><li>Client uses its own status vocabulary, not the API&#x27;s</li><li>New value added on one side, contract not updated</li><li>Case mismatch (&#x27;Available&#x27; vs &#x27;available&#x27;)</li></ul>
-      <p><strong>Check next</strong></p><ul><li>Compare the value against the spec enum exactly, including case</li><li>Ask the API owner whether the value is new or wrong</li></ul>
-      <p><strong>Fix:</strong> Map the value to a contract value, or update the contract deliberately if the new value is real.</p>
+      <h4>No response captured
+        <span class="badge cat">environment</span></h4>
+      <p><strong>What the API expects:</strong> The request never completed — this is below the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> layer entirely.</p>
+      <p><strong>Likely causes</strong></p><ul><li><span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span> blocked the real request (browser only)</li><li>DNS/TLS failure, wrong host for the environment</li><li>Timeout or connection reset</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Look for a failed OPTIONS <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span> before this entry</li><li>Resolve the host and check the certificate</li><li>Try the same call outside the browser (curl) to separate <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> from network</li></ul>
+      <p><strong>Fix:</strong> Fix <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> allowlist / host / timeout, in that order of likelihood for browser clients.</p>
     </div>
   <div class="cols">
-    <div><h3>Request</h3><pre><span>{</span>
-<span class="bad">  &quot;id&quot;: &quot;not-a-number&quot;,</span>
-<span>  &quot;name&quot;: &quot;Rex&quot;,</span>
-<span class="bad">  &quot;status&quot;: &quot;banana&quot;,</span>
-<span>  &quot;extraField&quot;: true</span>
-<span>}</span></pre></div>
-    <div><h3>Response</h3><pre><span>{</span>
-<span>  &quot;code&quot;: 400,</span>
-<span>  &quot;message&quot;: &quot;Input error: unable to convert input to io.swagger.petstore.model.Pet&quot;</span>
-<span>}</span></pre></div>
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
+  </div>
+</section>
+<section>
+  <h2>OPTIONS (unmatched)
+    <span class="badge ok">clean</span></h2>
+  <p class="muted">https://www.google.com/search?q=test &middot; HTTP 405</p>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4><span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span> failed — browser blocked the call
+        <span class="badge cat">environment</span></h4>
+      <p><strong>What the API expects:</strong> Before a cross-origin call with custom headers, the browser sends an OPTIONS <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span>. The API must answer with Access-Control-Allow-Origin (and allow the method/headers) or the browser kills the real request before it is sent.</p>
+      <p><strong>Likely causes</strong></p><ul><li><span class="gloss" tabindex="0">Preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span> got HTTP 405 with no Access-Control-Allow-Origin header</li><li>API has no <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> configuration (common for server-to-server APIs called from a browser)</li><li>Origin not on the API&#x27;s <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> allowlist</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Read the <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span> response headers in the capture — look for Access-Control-Allow-*</li><li>Try the same call with curl: if it works there, it is <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span>, not the API</li><li>Check which Origin the browser sent</li></ul>
+      <p><strong>Fix:</strong> Add <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> configuration on the API for this origin, or route browser calls through your own backend. The API itself is probably fine.</p>
+    </div>
+    <div class="finding">
+      <h4>Method not allowed (405)
+        <span class="badge cat">contract</span></h4>
+      <p><strong>What the API expects:</strong> The path exists but not for this HTTP method.</p>
+      <p><strong>Likely causes</strong></p><ul><li>Client uses POST where the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> defines PUT/PATCH</li><li><span class="gloss" tabindex="0">Gateway<span class="gloss-tip">Infrastructure sitting in front of the API — auth, routing, rate limits. When it intercepts a call, you get its response (often an HTML login page), not the API&#x27;s.</span></span> rewrites or blocks the method</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Check the methods declared for this path in the spec</li></ul>
+      <p><strong>Fix:</strong> Use the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> method.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
   </div>
 </section>
 </body>

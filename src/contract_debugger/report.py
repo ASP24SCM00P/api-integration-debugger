@@ -6,6 +6,8 @@ file you can open in a browser or attach to a CI run.
 import html
 import json
 
+from .glossary import glossify
+
 
 def _esc(value) -> str:
     return html.escape(str(value))
@@ -46,25 +48,27 @@ def _findings_html(findings) -> str:
         return ""
     blocks = []
     for f in findings:
-        causes = "".join(f"<li>{_esc(c)}</li>"
+        causes = "".join(f"<li>{glossify(c)}</li>"
                          for c in f["likely_causes"])
-        checks = "".join(f"<li>{_esc(c)}</li>" for c in f["checks"])
+        checks = "".join(f"<li>{glossify(c)}</li>" for c in f["checks"])
         blocks.append(f"""
     <div class="finding">
-      <h4>{_esc(f['title'])}
+      <h4>{glossify(f['title'])}
         <span class="badge cat">{_esc(f['category'])}</span></h4>
-      <p><strong>What the API expects:</strong> {_esc(f['expectation'])}</p>
+      <p><strong>What the API expects:</strong> {glossify(f['expectation'])}</p>
       <p><strong>Likely causes</strong></p><ul>{causes}</ul>
       <p><strong>Check next</strong></p><ul>{checks}</ul>
-      <p><strong>Fix:</strong> {_esc(f['fix'])}</p>
+      <p><strong>Fix:</strong> {glossify(f['fix'])}</p>
     </div>""")
     return '<h3>Diagnosis</h3>' + "".join(blocks)
 
 
-def render_html(title: str, results: list, total_entries: int) -> str:
+def render_html(title: str, results: list, total_entries: int,
+                matched_count=None) -> str:
     """results: list of dicts with endpoint, url, status, request_json,
     response_json, violations."""
-    matched = len(results)
+    matched = matched_count if matched_count is not None \
+        else len(results)
     total_violations = sum(len(r["violations"]) for r in results)
     clean = sum(1 for r in results if not r["violations"])
 
@@ -138,10 +142,25 @@ def render_html(title: str, results: list, total_entries: int) -> str:
   pre span {{ display: block; }}
   pre span.bad {{ background: rgba(255, 80, 80, .25);
                   border-radius: 3px; }}
+  .gloss {{ border-bottom: 1.5px dotted #6a6ae0; cursor: help;
+            position: relative; }}
+  .gloss-tip {{ display: none; position: absolute; left: 0;
+                bottom: 1.4em; z-index: 10; width: 320px;
+                background: #14141f; color: #f0f0f8;
+                border-radius: 10px; padding: .8rem .9rem;
+                font-size: .88rem; line-height: 1.5;
+                font-weight: 400; text-align: left;
+                box-shadow: 0 8px 24px rgba(0,0,0,.25); }}
+  .gloss-tip code {{ display: block; background: #23233a;
+                     border-radius: 6px; padding: .5rem .6rem;
+                     font-size: .8rem; white-space: normal; }}
+  .gloss:hover .gloss-tip, .gloss:focus .gloss-tip {{
+                display: block; }}
 </style>
 </head>
 <body>
 <h1>{_esc(title)} — contract report</h1>
+<p class="muted">Dotted-underlined words have plain-English explanations — hover or tap them.</p>
 <div class="cards">
   <div class="card"><div class="num">{matched}</div>
     <div class="label">entries matched (of {total_entries})</div></div>

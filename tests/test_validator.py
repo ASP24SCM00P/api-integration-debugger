@@ -86,3 +86,26 @@ def test_spec_mining():
     assert "petstore_auth" in auth["expectation"]
     assert "write:pets" in auth["expectation"]
     assert "No Authorization" in auth["likely_causes"][0]
+
+
+def test_unmatched_cors_diagnosis():
+    from contract_debugger.knowledge import diagnose_unmatched
+    entry = {"method": "OPTIONS", "status": 405,
+             "url": "https://www.google.com/search?q=test",
+             "request_headers": {
+                 "Origin": "null",
+                 "Access-Control-Request-Method": "GET"},
+             "response_headers": {"Allow": "GET, HEAD"},
+             "request_json": None, "response_mime": "text/html",
+             "time_ms": 120}
+    findings = diagnose_unmatched(entry)
+    assert any("CORS preflight failed" in f["title"]
+               for f in findings)
+
+
+def test_glossary():
+    from contract_debugger.glossary import glossify
+    out = glossify("The CORS preflight failed with a 401.")
+    assert 'class="gloss"' in out
+    assert "permission" in out  # preflight definition
+    assert "<script>" not in glossify("<script>alert(1)</script>")

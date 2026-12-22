@@ -10,7 +10,7 @@ import argparse
 import sys
 
 from .har import load_har
-from .knowledge import diagnose
+from .knowledge import diagnose, diagnose_unmatched
 from .report import render_html
 from .spec import find_operation, load_spec, request_schema, response_schema
 from .validator import Violation, validate
@@ -25,7 +25,15 @@ def check(spec: dict, entries: list):
         endpoint, operation = find_operation(spec, entry["method"],
                                              entry["url"])
         if operation is None:
-            continue  # traffic outside this contract; not our problem
+            results.append({
+                "endpoint": f"{entry['method']} (unmatched)",
+                "url": entry["url"], "status": entry["status"],
+                "request_json": entry["request_json"],
+                "response_json": entry["response_json"],
+                "violations": [],
+                "findings": diagnose_unmatched(entry),
+            })
+            continue
         matched += 1
         entry_violations = []
 
@@ -71,11 +79,12 @@ def main(argv=None) -> int:
     if args.html:
         title = spec.get("info", {}).get("title", "API")
         with open(args.html, "w") as f:
-            f.write(render_html(title, results, len(entries)))
+            f.write(render_html(title, results, len(entries), matched))
         print(f"HTML report written to {args.html}")
     if matched == 0:
         print(f"WARNING — 0 of {len(entries)} entries matched any "
-              "endpoint in the spec. Nothing was actually checked.")
+              "endpoint in the spec. No contract checks ran, but "
+              "unmatched entries were diagnosed in the report.")
         return 2
     if not violations:
         print(f"OK — {matched} of {len(entries)} entries matched the "
