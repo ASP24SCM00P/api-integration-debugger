@@ -78,3 +78,31 @@ PYTHONPATH=src python3 -m contract_debugger.cli \
   --har examples/petstore.har \
   --html report.html
 ```
+
+## Slice 3: MCP server (tool for coding agents)
+
+The same validator as an MCP server, so a coding agent can check
+its own integration work against the contract while it writes code.
+Zero dependencies; speaks MCP over stdio.
+
+```bash
+PYTHONPATH=src python3 -m contract_debugger.mcp_server
+```
+
+Tools exposed: `validate_payload` (one payload vs one endpoint),
+`check_contract_drift` (a HAR capture vs the spec), and
+`explain_violation` (plain-English root cause + likely fix).
+
+Example client config (Claude Code / Cursor style):
+
+```json
+{
+  "mcpServers": {
+    "contract-debugger": {
+      "command": "python3",
+      "args": ["-m", "contract_debugger.mcp_server"],
+      "env": {"PYTHONPATH": "/path/to/api-integration-debugger/src"}
+    }
+  }
+}
+```

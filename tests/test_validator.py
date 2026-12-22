@@ -38,3 +38,22 @@ def test_html_report():
     assert "POST /pet" in page
     assert "banana" in page
     assert "3" in page
+
+
+def test_mcp_tools():
+    from contract_debugger.mcp_server import handle
+    r = handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+    names = [t["name"] for t in r["result"]["tools"]]
+    assert names == ["validate_payload", "check_contract_drift",
+                     "explain_violation"]
+    r = handle({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                "params": {"name": "validate_payload", "arguments": {
+                    "spec_path": os.path.join(BASE, "petstore.json"),
+                    "method": "POST",
+                    "url": "https://petstore3.swagger.io/api/v3/pet",
+                    "payload": {"id": "x", "name": "Rex",
+                                "status": "banana"}}}})
+    import json as _json
+    out = _json.loads(r["result"]["content"][0]["text"])
+    kinds = {(v["field"], v["kind"]) for v in out["violations"]}
+    assert ("id", "type") in kinds and ("status", "enum") in kinds
