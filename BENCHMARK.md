@@ -5,7 +5,7 @@ against the Swagger Petstore contract. A case passes if the tool
 flags the violation or produces a diagnosis naming the right
 failure.
 
-**Result: 27/30 caught and explained (90%).**
+**Result: 30/30 caught and explained (100%)** as of 0.3.0 (27/30 in 0.2.0).
 
 Run it yourself:
 
@@ -20,15 +20,11 @@ blocked, HTML instead of JSON, slow response, wrong
 Content-Type), and unmatched traffic (CORS preflight failure,
 third-party noise).
 
-## Known gaps (the 3 misses, on purpose)
+## Gaps closed in 0.3.0
 
-- **Format validation** — `shipDate: "not-a-date"` passes; the
-  validator does not yet check `format: date-time` etc.
-- **Unknown fields in loose schemas** — when the spec omits
-  `additionalProperties: false`, extra fields are not flagged.
-  Arguably correct (the contract allows them), reported here so
-  the choice is explicit.
-- **Numeric bounds** — `quantity: -5` passes; `minimum`/`maximum`
-  are not yet checked.
-
-These three are the next validator slice.
+- **Format validation** — `date-time`, `date`, `email`, `uuid`,
+  `uri`, `hostname` formats are now checked.
+- **Unknown fields** — always flagged as drift; when the schema
+  allows additional properties, the finding says so explicitly.
+- **Numeric bounds** — `minimum`/`maximum` (incl. exclusive),
+  string length, and `pattern` are now checked.

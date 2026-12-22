@@ -4,7 +4,7 @@ from setuptools import find_packages, setup
 
 setup(
     name="contract-debugger",
-    version="0.2.0",
+    version="0.3.0",
     description="Catch API contract drift and diagnose "
                 "integration failures",
     package_dir={"": "src"},
