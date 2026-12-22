@@ -20,6 +20,14 @@
             border-radius: 999px; vertical-align: middle; }
   .badge.ok { background: #e3f6e8; color: #146c2e; }
   .badge.fail { background: #fde4e4; color: #a11313; }
+  .badge.cat { background: #e8e8f8; color: #33337a;
+                text-transform: uppercase; font-size: .68rem; }
+  .finding { border-left: 3px solid #6a6ae0; padding: .25rem 0
+              .25rem 1rem; margin: .9rem 0; }
+  .finding h4 { margin: .3rem 0; }
+  .finding p { margin: .35rem 0; font-size: .93rem; }
+  .finding ul { margin: .25rem 0 .5rem; padding-left: 1.2rem;
+                 font-size: .93rem; }
   .muted { color: #777; font-size: .9rem; }
   table { border-collapse: collapse; width: 100%; margin: .75rem 0; }
   th, td { text-align: left; padding: .4rem .6rem;
@@ -52,6 +60,31 @@
   <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>request</td><td><code>photoUrls</code></td><td>missing</td><td>present</td><td>absent</td></tr>
 <tr><td>request</td><td><code>id</code></td><td>type</td><td>integer</td><td>string &#x27;not-a-number&#x27;</td></tr>
 <tr><td>request</td><td><code>status</code></td><td>enum</td><td>one of [&#x27;available&#x27;, &#x27;pending&#x27;, &#x27;sold&#x27;]</td><td>&#x27;banana&#x27;</td></tr></tbody></table>
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Required field &#x27;photoUrls&#x27; is missing
+        <span class="badge cat">contract</span></h4>
+      <p><strong>What the API expects:</strong> The API expects &#x27;photoUrls&#x27; to always be present in the request.</p>
+      <p><strong>Likely causes</strong></p><ul><li>Field renamed upstream (camelCase vs snake_case is the classic)</li><li>Payload built from a partial object / optional in the client model but required in the contract</li><li>Different API version than the contract describes</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Search the payload for a similarly named field</li><li>Compare the client model against the spec schema</li><li>Confirm which API version the environment runs</li></ul>
+      <p><strong>Fix:</strong> Send &#x27;photoUrls&#x27;, or align the client model with the contract.</p>
+    </div>
+    <div class="finding">
+      <h4>Field &#x27;id&#x27; has the wrong type
+        <span class="badge cat">contract</span></h4>
+      <p><strong>What the API expects:</strong> The API expects integer for &#x27;id&#x27;; it received string &#x27;not-a-number&#x27;. Spec example: 10. Format: int64.</p>
+      <p><strong>Likely causes</strong></p><ul><li>Value serialized from a form, query string, or env var — everything arrives as a string</li><li>ID/amount handled as string in one system, number in another</li><li>JSON built by string concatenation instead of a serializer</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Log the payload type at the call site, not just the value</li><li>Check whether an intermediate proxy re-serializes numbers as strings</li></ul>
+      <p><strong>Fix:</strong> Convert &#x27;id&#x27; to integer before sending.</p>
+    </div>
+    <div class="finding">
+      <h4>Field &#x27;status&#x27; is outside the allowed values
+        <span class="badge cat">contract</span></h4>
+      <p><strong>What the API expects:</strong> The API only accepts one of [&#x27;available&#x27;, &#x27;pending&#x27;, &#x27;sold&#x27;] for &#x27;status&#x27;; it received &#x27;banana&#x27;. Spec says: &quot;pet status in the store&quot;.</p>
+      <p><strong>Likely causes</strong></p><ul><li>Client uses its own status vocabulary, not the API&#x27;s</li><li>New value added on one side, contract not updated</li><li>Case mismatch (&#x27;Available&#x27; vs &#x27;available&#x27;)</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Compare the value against the spec enum exactly, including case</li><li>Ask the API owner whether the value is new or wrong</li></ul>
+      <p><strong>Fix:</strong> Map the value to a contract value, or update the contract deliberately if the new value is real.</p>
+    </div>
   <div class="cols">
     <div><h3>Request</h3><pre><span>{</span>
 <span class="bad">  &quot;id&quot;: &quot;not-a-number&quot;,</span>

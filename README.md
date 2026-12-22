@@ -106,3 +106,29 @@ Example client config (Claude Code / Cursor style):
   }
 }
 ```
+
+## Slice 4: knowledge layer in the report
+
+Violations say *what* mismatched; integration debugging needs *why*.
+The HTML report now adds a Diagnosis section per entry, from a
+deterministic knowledge base (`knowledge.py`) over violation kind,
+HTTP status, headers, content types, and timing:
+
+- **What the API expects** — the contract/environment requirement
+  in plain words
+- **Likely causes** — contract drift vs environment: expired or
+  wrong-environment tokens (401), scope/IP blocks (403), wrong
+  base URL or version prefix (404), rate limits (429), upstream
+  failure (5xx), login-page HTML from a gateway, CORS/no-response,
+  slow calls that become timeouts
+- **Check next** — how to verify each cause from the capture
+- **Fix** — the concrete next action
+
+## Slice 5: spec-mined knowledge
+
+Diagnosis now reads the spec itself, not just generic rules:
+security schemes (a 401 names this API's actual auth flow and
+required scopes, and flags a missing Authorization header in the
+capture), field descriptions/examples/formats quoted into
+expectations, declared error-response descriptions, and spec
+server URLs compared against the captured URL on 404.

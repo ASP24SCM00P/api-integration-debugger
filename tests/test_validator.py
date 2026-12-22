@@ -57,3 +57,32 @@ def test_mcp_tools():
     out = _json.loads(r["result"]["content"][0]["text"])
     kinds = {(v["field"], v["kind"]) for v in out["violations"]}
     assert ("id", "type") in kinds and ("status", "enum") in kinds
+
+
+def test_knowledge_diagnosis():
+    from contract_debugger.knowledge import diagnose
+    entry = {"status": 401, "request_json": {"a": 1},
+             "request_headers": {"Content-Type": "text/plain"},
+             "response_mime": "text/html", "time_ms": 5200}
+    findings = diagnose(entry, [])
+    titles = [f["title"] for f in findings]
+    assert any("Authentication" in t for t in titles)
+    assert any("Content-Type" in t for t in titles)
+    assert any("Slow" in t for t in titles)
+    assert all(f["expectation"] and f["checks"] for f in findings)
+
+
+def test_spec_mining():
+    from contract_debugger.knowledge import diagnose
+    from contract_debugger.spec import find_operation
+    spec = load_spec(os.path.join(BASE, "petstore.json"))
+    _ep, operation = find_operation(
+        spec, "POST", "https://petstore3.swagger.io/api/v3/pet")
+    entry = {"status": 401, "request_json": {},
+             "request_headers": {}, "response_mime": "application/json",
+             "time_ms": 100, "url": "https://petstore3.swagger.io/api/v3/pet"}
+    findings = diagnose(entry, [], spec, operation)
+    auth = [f for f in findings if "Authentication" in f["title"]][0]
+    assert "petstore_auth" in auth["expectation"]
+    assert "write:pets" in auth["expectation"]
+    assert "No Authorization" in auth["likely_causes"][0]

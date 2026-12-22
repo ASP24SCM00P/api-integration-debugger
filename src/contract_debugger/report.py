@@ -41,6 +41,26 @@ def _violation_rows(violations) -> str:
     return "\n".join(rows)
 
 
+def _findings_html(findings) -> str:
+    if not findings:
+        return ""
+    blocks = []
+    for f in findings:
+        causes = "".join(f"<li>{_esc(c)}</li>"
+                         for c in f["likely_causes"])
+        checks = "".join(f"<li>{_esc(c)}</li>" for c in f["checks"])
+        blocks.append(f"""
+    <div class="finding">
+      <h4>{_esc(f['title'])}
+        <span class="badge cat">{_esc(f['category'])}</span></h4>
+      <p><strong>What the API expects:</strong> {_esc(f['expectation'])}</p>
+      <p><strong>Likely causes</strong></p><ul>{causes}</ul>
+      <p><strong>Check next</strong></p><ul>{checks}</ul>
+      <p><strong>Fix:</strong> {_esc(f['fix'])}</p>
+    </div>""")
+    return '<h3>Diagnosis</h3>' + "".join(blocks)
+
+
 def render_html(title: str, results: list, total_entries: int) -> str:
     """results: list of dicts with endpoint, url, status, request_json,
     response_json, violations."""
@@ -69,6 +89,7 @@ def render_html(title: str, results: list, total_entries: int) -> str:
     <span class="badge {status_cls}">{status_text}</span></h2>
   <p class="muted">{_esc(r['url'])} &middot; HTTP {_esc(r['status'])}</p>
   {table}
+  {_findings_html(r.get('findings', []))}
   <div class="cols">
     <div><h3>Request</h3>{_payload_html(r['request_json'], req_v)}</div>
     <div><h3>Response</h3>{_payload_html(r['response_json'], res_v)}</div>
@@ -97,6 +118,14 @@ def render_html(title: str, results: list, total_entries: int) -> str:
             border-radius: 999px; vertical-align: middle; }}
   .badge.ok {{ background: #e3f6e8; color: #146c2e; }}
   .badge.fail {{ background: #fde4e4; color: #a11313; }}
+  .badge.cat {{ background: #e8e8f8; color: #33337a;
+                text-transform: uppercase; font-size: .68rem; }}
+  .finding {{ border-left: 3px solid #6a6ae0; padding: .25rem 0
+              .25rem 1rem; margin: .9rem 0; }}
+  .finding h4 {{ margin: .3rem 0; }}
+  .finding p {{ margin: .35rem 0; font-size: .93rem; }}
+  .finding ul {{ margin: .25rem 0 .5rem; padding-left: 1.2rem;
+                 font-size: .93rem; }}
   .muted {{ color: #777; font-size: .9rem; }}
   table {{ border-collapse: collapse; width: 100%; margin: .75rem 0; }}
   th, td {{ text-align: left; padding: .4rem .6rem;

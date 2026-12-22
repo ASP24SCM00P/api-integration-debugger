@@ -19,6 +19,13 @@ def load_har(path: str) -> list:
         request = entry.get("request", {})
         response = entry.get("response", {})
         entries.append({
+            "request_headers": {h.get("name", ""): h.get("value", "")
+                                for h in request.get("headers", [])},
+            "response_headers": {h.get("name", ""): h.get("value", "")
+                                 for h in response.get("headers", [])},
+            "response_mime": response.get("content", {}).get(
+                "mimeType", ""),
+            "time_ms": entry.get("time"),
             "method": request.get("method", "GET"),
             "url": request.get("url", ""),
             "request_json": _parse_json(

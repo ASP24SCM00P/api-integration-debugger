@@ -10,6 +10,7 @@ import argparse
 import sys
 
 from .har import load_har
+from .knowledge import diagnose
 from .report import render_html
 from .spec import find_operation, load_spec, request_schema, response_schema
 from .validator import Violation, validate
@@ -51,6 +52,7 @@ def check(spec: dict, entries: list):
             "request_json": entry["request_json"],
             "response_json": entry["response_json"],
             "violations": entry_violations,
+            "findings": diagnose(entry, entry_violations, spec, operation),
         })
     return violations, matched, results
 
