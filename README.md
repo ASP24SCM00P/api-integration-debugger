@@ -8,6 +8,29 @@ Detection is deterministic (no AI required). An LLM layer (planned) explains
 root cause and drafts the fix. An MCP server (planned) lets coding agents
 call it to verify their own integration work.
 
+## Install and use
+
+```bash
+pip install git+https://github.com/ASP24SCM00P/api-integration-debugger.git
+```
+
+Capture traffic: browser DevTools → Network tab → reproduce the
+integration problem → right-click → "Save all as HAR with content".
+Get the API's OpenAPI spec (usually `/openapi.json` or
+`/v3/api-docs`). Then:
+
+```bash
+contract-debugger --spec openapi.json --har traffic.har --html report.html
+open report.html
+```
+
+Exit codes: 0 = clean, 1 = contract violations, 2 = nothing
+matched the spec (unmatched entries still diagnosed) — so it drops
+into CI as a contract-drift gate.
+
+For coding agents, the same engine runs as an MCP server:
+`contract-debugger-mcp` (see MCP section below).
+
 ## Quick start (slice 1: CLI validator)
 
 No dependencies beyond Python 3.11+.

@@ -4,10 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "contract-debugger"
-version = "0.1.0"
-description = "Contract drift detection: real API traffic vs OpenAPI contract"
-requires-python = ">=3.11"
+version = "0.2.0"
+description = "Catch API contract drift and diagnose integration failures: real traffic (HAR) vs OpenAPI contract, with plain-English root-cause diagnosis"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Amarthya Parvatha Reddy" }]
+keywords = ["openapi", "contract-testing", "api", "debugging",
+            "har", "mcp", "cors"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Software Development :: Debuggers",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ASP24SCM00P/api-integration-debugger"
+Repository = "https://github.com/ASP24SCM00P/api-integration-debugger"
+
+[project.scripts]
+contract-debugger = "contract_debugger.cli:main"
+contract-debugger-mcp = "contract_debugger.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
