@@ -63,3 +63,18 @@ Export your API's OpenAPI spec as JSON. Point the CLI at both.
 5. Demo services (Spring Boot + Node) with toggleable seeded bugs
 
 See [SPEC.md](SPEC.md) for the full design.
+
+## Slice 2: HTML report
+
+Add `--html report.html` to any run and the CLI also writes a
+standalone report page: summary counts, a violation table
+(expected vs actual), and the request/response payloads side by
+side with violating fields highlighted. No server, no dependencies —
+open the file in a browser or attach it to a CI run.
+
+```bash
+PYTHONPATH=src python3 -m contract_debugger.cli \
+  --spec examples/petstore.json \
+  --har examples/petstore.har \
+  --html report.html
+```

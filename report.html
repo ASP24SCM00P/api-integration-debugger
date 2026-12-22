@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swagger Petstore - OpenAPI 3.0 — contract report</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", sans-serif;
+         margin: 2rem auto; max-width: 960px; padding: 0 1rem;
+         color: #1a1a2e; background: #fafafa; }
+  h1 { font-size: 1.5rem; }
+  .cards { display: flex; gap: 1rem; margin: 1rem 0; }
+  .card { background: #fff; border: 1px solid #e2e2ea;
+           border-radius: 10px; padding: 1rem 1.25rem; flex: 1; }
+  .card .num { font-size: 1.8rem; font-weight: 700; }
+  .card .label { color: #666; font-size: .85rem; }
+  section { background: #fff; border: 1px solid #e2e2ea;
+             border-radius: 10px; padding: 1rem 1.25rem;
+             margin: 1rem 0; }
+  .badge { font-size: .8rem; padding: .15rem .6rem;
+            border-radius: 999px; vertical-align: middle; }
+  .badge.ok { background: #e3f6e8; color: #146c2e; }
+  .badge.fail { background: #fde4e4; color: #a11313; }
+  .muted { color: #777; font-size: .9rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; }
+  th, td { text-align: left; padding: .4rem .6rem;
+            border-bottom: 1px solid #eee; font-size: .92rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  pre { background: #14141f; color: #e8e8f0; border-radius: 8px;
+         padding: .9rem; overflow-x: auto; font-size: .85rem;
+         line-height: 1.45; }
+  pre span { display: block; }
+  pre span.bad { background: rgba(255, 80, 80, .25);
+                  border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>Swagger Petstore - OpenAPI 3.0 — contract report</h1>
+<div class="cards">
+  <div class="card"><div class="num">1</div>
+    <div class="label">entries matched (of 1)</div></div>
+  <div class="card"><div class="num">3</div>
+    <div class="label">contract violations</div></div>
+  <div class="card"><div class="num">0</div>
+    <div class="label">clean entries</div></div>
+</div>
+
+<section>
+  <h2>POST /pet
+    <span class="badge fail">3 violation(s)</span></h2>
+  <p class="muted">https://petstore3.swagger.io/api/v3/pet &middot; HTTP 400</p>
+  <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>request</td><td><code>photoUrls</code></td><td>missing</td><td>present</td><td>absent</td></tr>
+<tr><td>request</td><td><code>id</code></td><td>type</td><td>integer</td><td>string &#x27;not-a-number&#x27;</td></tr>
+<tr><td>request</td><td><code>status</code></td><td>enum</td><td>one of [&#x27;available&#x27;, &#x27;pending&#x27;, &#x27;sold&#x27;]</td><td>&#x27;banana&#x27;</td></tr></tbody></table>
+  <div class="cols">
+    <div><h3>Request</h3><pre><span>{</span>
+<span class="bad">  &quot;id&quot;: &quot;not-a-number&quot;,</span>
+<span>  &quot;name&quot;: &quot;Rex&quot;,</span>
+<span class="bad">  &quot;status&quot;: &quot;banana&quot;,</span>
+<span>  &quot;extraField&quot;: true</span>
+<span>}</span></pre></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;code&quot;: 400,</span>
+<span>  &quot;message&quot;: &quot;Input error: unable to convert input to io.swagger.petstore.model.Pet&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+</body>
+</html>
