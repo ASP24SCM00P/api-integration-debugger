@@ -150,3 +150,9 @@ shows a plain-English explanation — meaning first, no word salad —
 with a tiny diagram where it helps (preflight). Terms live in
 `glossary.py` and are meant to be edited as real users ask
 questions.
+
+## Benchmark
+
+27/30 seeded integration problems caught and explained (90%) —
+see [BENCHMARK.md](BENCHMARK.md) for method and the 3 known gaps
+(format validation, loose-schema unknown fields, numeric bounds).
