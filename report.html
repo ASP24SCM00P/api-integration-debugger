@@ -67,6 +67,7 @@
   <div class="card"><div class="num">3</div>
     <div class="label">clean entries</div></div>
 </div>
+<section class="entry"><h2>Session patterns</h2><p class="muted">What the sequence of calls reveals that no single entry can.</p><div class="finding"><h4>Auth cliff — credential stopped working mid-session</h4><p><strong>Evidence:</strong> 3 successful call(s), then 3 auth failures starting at entry 4.</p><p><strong>What it means:</strong> The credential was valid, then wasn&#x27;t. Classic token expiry: access tokens live minutes to an hour, and nothing refreshed this one.</p><p><strong>Fix:</strong> Implement token refresh before expiry, or re-authenticate on first <span class="gloss" tabindex="0">401<span class="gloss-tip">HTTP status meaning &#x27;who are you?&#x27; — no valid credential arrived. Expired token, wrong-environment token, or the header never got sent.</span></span> and retry once. Check the token&#x27;s exp claim against session length.</p></div></section>
 
 <section>
   <h2>GET /pet/{petId}

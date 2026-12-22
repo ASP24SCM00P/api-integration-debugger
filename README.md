@@ -156,3 +156,11 @@ questions.
 27/30 seeded integration problems caught and explained (90%) —
 see [BENCHMARK.md](BENCHMARK.md) for method and the 3 known gaps
 (format validation, loose-schema unknown fields, numeric bounds).
+
+## Slice 9: cross-entry pattern detection
+
+Single entries say what failed; the sequence says why. The report
+now opens with Session patterns: auth cliff (credential expired
+mid-session), rate-limit onset, systematic drift on one field,
+latency degradation, and every-call-failed environment suspicion —
+each with evidence, meaning, and fix.

@@ -11,6 +11,7 @@ import sys
 
 from .har import load_har
 from .knowledge import diagnose, diagnose_unmatched
+from .patterns import detect_patterns
 from .report import render_html
 from .spec import find_operation, load_spec, request_schema, response_schema
 from .validator import Violation, validate
@@ -75,11 +76,15 @@ def main(argv=None) -> int:
     spec = load_spec(args.spec)
     entries = load_har(args.har)
     violations, matched, results = check(spec, entries)
+    patterns = detect_patterns(entries, results)
+    for p in patterns:
+        print(f"PATTERN: {p['title']} — {p['evidence']}")
 
     if args.html:
         title = spec.get("info", {}).get("title", "API")
         with open(args.html, "w") as f:
-            f.write(render_html(title, results, len(entries), matched))
+            f.write(render_html(title, results, len(entries), matched,
+                                patterns))
         print(f"HTML report written to {args.html}")
     if matched == 0:
         print(f"WARNING — 0 of {len(entries)} entries matched any "

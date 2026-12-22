@@ -109,3 +109,15 @@ def test_glossary():
     assert 'class="gloss"' in out
     assert "permission" in out  # preflight definition
     assert "<script>" not in glossify("<script>alert(1)</script>")
+
+
+def test_cross_entry_patterns():
+    from contract_debugger.patterns import detect_patterns
+    entries = [{"status": s, "time_ms": 100}
+               for s in (200, 200, 200, 401, 401, 401)]
+    patterns = detect_patterns(entries, [])
+    assert any("Auth cliff" in p["title"] for p in patterns)
+    entries = [{"status": s, "time_ms": 100}
+               for s in (200, 200, 200, 429, 429)]
+    patterns = detect_patterns(entries, [])
+    assert any("Rate limit" in p["title"] for p in patterns)

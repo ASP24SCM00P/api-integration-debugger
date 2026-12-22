@@ -63,8 +63,27 @@ def _findings_html(findings) -> str:
     return '<h3>Diagnosis</h3>' + "".join(blocks)
 
 
+def _patterns_html(patterns) -> str:
+    if not patterns:
+        return ""
+    blocks = []
+    for p in patterns:
+        blocks.append(
+            '<div class="finding">'
+            f"<h4>{glossify(p['title'])}</h4>"
+            f"<p><strong>Evidence:</strong> {glossify(p['evidence'])}</p>"
+            f"<p><strong>What it means:</strong> "
+            f"{glossify(p['meaning'])}</p>"
+            f"<p><strong>Fix:</strong> {glossify(p['fix'])}</p>"
+            "</div>")
+    return ('<section class="entry"><h2>Session patterns</h2>'
+            "<p class=\"muted\">What the sequence of calls reveals "
+            "that no single entry can.</p>"
+            + "".join(blocks) + "</section>")
+
+
 def render_html(title: str, results: list, total_entries: int,
-                matched_count=None) -> str:
+                matched_count=None, patterns=None) -> str:
     """results: list of dicts with endpoint, url, status, request_json,
     response_json, violations."""
     matched = matched_count if matched_count is not None \
@@ -169,6 +188,7 @@ def render_html(title: str, results: list, total_entries: int,
   <div class="card"><div class="num">{clean}</div>
     <div class="label">clean entries</div></div>
 </div>
+{_patterns_html(patterns or [])}
 {''.join(sections) if sections else
  '<p class="muted">No entries matched any endpoint in the spec.</p>'}
 </body>
