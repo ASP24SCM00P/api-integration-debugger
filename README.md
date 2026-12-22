@@ -11,7 +11,7 @@ call it to verify their own integration work.
 ## Install and use
 
 ```bash
-pip install git+https://github.com/ASP24SCM00P/api-integration-debugger.git
+pip install contract-debugger
 ```
 
 Capture traffic: browser DevTools → Network tab → reproduce the
