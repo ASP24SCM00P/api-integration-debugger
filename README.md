@@ -24,6 +24,31 @@ integer belongs, a renamed field, an unsupported currency, a missing
 response field). The CLI lists each violation and exits non-zero, so it can
 gate a CI pipeline.
 
+## Real example: Swagger Petstore
+
+Pointed at the public Petstore contract (`examples/petstore.json`) and
+captured traffic with two planted bugs (`examples/petstore.har`):
+
+```bash
+PYTHONPATH=src python3 -m contract_debugger.cli \
+  --spec examples/petstore.json \
+  --har examples/petstore.har
+```
+
+```
+3 contract violation(s) across 1 matched entries (1 total):
+
+  [request] POST /pet :: photoUrls (missing) expected present, got absent
+  [request] POST /pet :: id (type) expected integer, got string 'not-a-number'
+  [request] POST /pet :: status (enum) expected one of ['available', 'pending', 'sold'], got 'banana'
+```
+
+The `id` and `status` bugs were planted; `photoUrls` missing was not —
+the contract requires it and the payload didn't send it. Exit code 1,
+so this can gate a CI pipeline. If zero entries match any endpoint
+(for example, a server base path like `/api/v3` that isn't stripped),
+the CLI says so and exits 2 instead of reporting a false green.
+
 ## Capture your own traffic
 
 Browser dev tools → Network tab → right-click → "Save all as HAR".
