@@ -60,58 +60,156 @@
 <h1>Swagger Petstore - OpenAPI 3.0 — contract report</h1>
 <p class="muted">Dotted-underlined words have plain-English explanations — hover or tap them.</p>
 <div class="cards">
-  <div class="card"><div class="num">0</div>
-    <div class="label">entries matched (of 2)</div></div>
-  <div class="card"><div class="num">0</div>
+  <div class="card"><div class="num">6</div>
+    <div class="label">entries matched (of 6)</div></div>
+  <div class="card"><div class="num">3</div>
     <div class="label">contract violations</div></div>
-  <div class="card"><div class="num">2</div>
+  <div class="card"><div class="num">3</div>
     <div class="label">clean entries</div></div>
 </div>
 
 <section>
-  <h2>GET (unmatched)
+  <h2>GET /pet/{petId}
     <span class="badge ok">clean</span></h2>
-  <p class="muted">https://www.google.com/search?q=test &middot; HTTP 0</p>
+  <p class="muted">https://petstore3.swagger.io/api/v3/pet/1 &middot; HTTP 200</p>
   
-  <h3>Diagnosis</h3>
-    <div class="finding">
-      <h4>No response captured
-        <span class="badge cat">environment</span></h4>
-      <p><strong>What the API expects:</strong> The request never completed — this is below the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> layer entirely.</p>
-      <p><strong>Likely causes</strong></p><ul><li><span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span> blocked the real request (browser only)</li><li>DNS/TLS failure, wrong host for the environment</li><li>Timeout or connection reset</li></ul>
-      <p><strong>Check next</strong></p><ul><li>Look for a failed OPTIONS <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span> before this entry</li><li>Resolve the host and check the certificate</li><li>Try the same call outside the browser (curl) to separate <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> from network</li></ul>
-      <p><strong>Fix:</strong> Fix <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> allowlist / host / timeout, in that order of likelihood for browser clients.</p>
-    </div>
+  
   <div class="cols">
     <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
-    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;id&quot;: 1,</span>
+<span>  &quot;name&quot;: &quot;Rex&quot;,</span>
+<span>  &quot;photoUrls&quot;: [],</span>
+<span>  &quot;status&quot;: &quot;available&quot;</span>
+<span>}</span></pre></div>
   </div>
 </section>
 <section>
-  <h2>OPTIONS (unmatched)
+  <h2>GET /pet/{petId}
     <span class="badge ok">clean</span></h2>
-  <p class="muted">https://www.google.com/search?q=test &middot; HTTP 405</p>
+  <p class="muted">https://petstore3.swagger.io/api/v3/pet/1 &middot; HTTP 200</p>
   
+  
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;id&quot;: 1,</span>
+<span>  &quot;name&quot;: &quot;Rex&quot;,</span>
+<span>  &quot;photoUrls&quot;: [],</span>
+<span>  &quot;status&quot;: &quot;available&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /pet/{petId}
+    <span class="badge ok">clean</span></h2>
+  <p class="muted">https://petstore3.swagger.io/api/v3/pet/1 &middot; HTTP 200</p>
+  
+  
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;id&quot;: 1,</span>
+<span>  &quot;name&quot;: &quot;Rex&quot;,</span>
+<span>  &quot;photoUrls&quot;: [],</span>
+<span>  &quot;status&quot;: &quot;available&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /pet/{petId}
+    <span class="badge fail">1 violation(s)</span></h2>
+  <p class="muted">https://petstore3.swagger.io/api/v3/pet/1 &middot; HTTP 401</p>
+  <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>response</td><td><code>(status)</code></td><td>status</td><td>one of [200, 400, 404]</td><td>401</td></tr></tbody></table>
   <h3>Diagnosis</h3>
     <div class="finding">
-      <h4><span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span> failed — browser blocked the call
-        <span class="badge cat">environment</span></h4>
-      <p><strong>What the API expects:</strong> Before a cross-origin call with custom headers, the browser sends an OPTIONS <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span>. The API must answer with Access-Control-Allow-Origin (and allow the method/headers) or the browser kills the real request before it is sent.</p>
-      <p><strong>Likely causes</strong></p><ul><li><span class="gloss" tabindex="0">Preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span> got HTTP 405 with no Access-Control-Allow-Origin header</li><li>API has no <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> configuration (common for server-to-server APIs called from a browser)</li><li>Origin not on the API&#x27;s <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> allowlist</li></ul>
-      <p><strong>Check next</strong></p><ul><li>Read the <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code></span></span> response headers in the capture — look for Access-Control-Allow-*</li><li>Try the same call with curl: if it works there, it is <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span>, not the API</li><li>Check which Origin the browser sent</li></ul>
-      <p><strong>Fix:</strong> Add <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.</span></span> configuration on the API for this origin, or route browser calls through your own backend. The API itself is probably fine.</p>
+      <h4>Response status is not in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>
+        <span class="badge cat">contract</span></h4>
+      <p><strong>What the API expects:</strong> The <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> declares one of [200, 400, <span class="gloss" tabindex="0">404<span class="gloss-tip">HTTP status meaning &#x27;nothing here.&#x27; For APIs it&#x27;s often not a missing resource but a wrong base URL or missing version prefix like /api/v3.</span></span>]; the API returned <span class="gloss" tabindex="0">401<span class="gloss-tip">HTTP status meaning &#x27;who are you?&#x27; — no valid credential arrived. Expired token, wrong-environment token, or the header never got sent.</span></span>. The client has no defined handling for this.</p>
+      <p><strong>Likely causes</strong></p><ul><li>API added a new outcome (e.g. 202 async, 409 conflict) without updating the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span></li><li>Environment behaves differently from the documented one (auth <span class="gloss" tabindex="0">gateway<span class="gloss-tip">Infrastructure sitting in front of the API — auth, routing, rate limits. When it intercepts a call, you get its response (often an HTML login page), not the API&#x27;s.</span></span>, <span class="gloss" tabindex="0">WAF<span class="gloss-tip">Web Application Firewall: a bouncer in front of the API that blocks suspicious traffic. It can return HTML challenge pages where your client expected JSON.</span></span>, rate limiter in front)</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Check whether the response body matches any declared schema</li><li>Reproduce against the documented environment</li></ul>
+      <p><strong>Fix:</strong> Handle the status in the client and document it in the spec.</p>
     </div>
     <div class="finding">
-      <h4>Method not allowed (405)
-        <span class="badge cat">contract</span></h4>
-      <p><strong>What the API expects:</strong> The path exists but not for this HTTP method.</p>
-      <p><strong>Likely causes</strong></p><ul><li>Client uses POST where the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> defines PUT/PATCH</li><li><span class="gloss" tabindex="0">Gateway<span class="gloss-tip">Infrastructure sitting in front of the API — auth, routing, rate limits. When it intercepts a call, you get its response (often an HTML login page), not the API&#x27;s.</span></span> rewrites or blocks the method</li></ul>
-      <p><strong>Check next</strong></p><ul><li>Check the methods declared for this path in the spec</li></ul>
-      <p><strong>Fix:</strong> Use the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> method.</p>
+      <h4>Authentication failed (<span class="gloss" tabindex="0">401<span class="gloss-tip">HTTP status meaning &#x27;who are you?&#x27; — no valid credential arrived. Expired token, wrong-environment token, or the header never got sent.</span></span>)
+        <span class="badge cat">auth</span></h4>
+      <p><strong>What the API expects:</strong> The API expects a valid credential on every request — usually an Authorization: Bearer &lt;token&gt; header. This operation declares: api_key (apiKey, header &#x27;api_key&#x27;); petstore_auth (<span class="gloss" tabindex="0">oauth2<span class="gloss-tip">The standard &#x27;log in and get a token&#x27; system. Your app sends the user to an auth server, gets back a token, and sends that token with API calls. Scopes say what the token is allowed to do.</span></span>, scopes: write:pets, read:pets, auth <span class="gloss" tabindex="0">endpoint<span class="gloss-tip">One specific API address + method, like POST /pet. Think of it as one door into the API, each door expecting a specific shape of data.</span></span> https://petstore3.swagger.io/oauth/authorize).</p>
+      <p><strong>Likely causes</strong></p><ul><li>No Authorization/api_key header in the captured request at all</li><li>No Authorization/api_key header in the captured request at all</li><li>No Authorization/api_key header in the captured request at all</li><li>Token expired (short-lived JWTs are the usual suspect)</li><li>Token for the wrong environment (dev token against prod)</li><li>Header stripped by a proxy or missing in this code path</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Decode the <span class="gloss" tabindex="0">JWT<span class="gloss-tip">JSON Web Token: a signed token carrying claims like who you are (sub), who issued it (iss), and when it expires (exp). Most 401s are an expired exp.</span></span> and check exp/aud/iss claims</li><li>Confirm the token was minted for this environment</li><li>Check the captured request headers for Authorization</li></ul>
+      <p><strong>Fix:</strong> Refresh the token / fix the credential for this environment.</p>
     </div>
   <div class="cols">
     <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
-    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;id&quot;: 1,</span>
+<span>  &quot;name&quot;: &quot;Rex&quot;,</span>
+<span>  &quot;photoUrls&quot;: [],</span>
+<span>  &quot;status&quot;: &quot;available&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /pet/{petId}
+    <span class="badge fail">1 violation(s)</span></h2>
+  <p class="muted">https://petstore3.swagger.io/api/v3/pet/1 &middot; HTTP 401</p>
+  <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>response</td><td><code>(status)</code></td><td>status</td><td>one of [200, 400, 404]</td><td>401</td></tr></tbody></table>
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Response status is not in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>
+        <span class="badge cat">contract</span></h4>
+      <p><strong>What the API expects:</strong> The <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> declares one of [200, 400, <span class="gloss" tabindex="0">404<span class="gloss-tip">HTTP status meaning &#x27;nothing here.&#x27; For APIs it&#x27;s often not a missing resource but a wrong base URL or missing version prefix like /api/v3.</span></span>]; the API returned <span class="gloss" tabindex="0">401<span class="gloss-tip">HTTP status meaning &#x27;who are you?&#x27; — no valid credential arrived. Expired token, wrong-environment token, or the header never got sent.</span></span>. The client has no defined handling for this.</p>
+      <p><strong>Likely causes</strong></p><ul><li>API added a new outcome (e.g. 202 async, 409 conflict) without updating the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span></li><li>Environment behaves differently from the documented one (auth <span class="gloss" tabindex="0">gateway<span class="gloss-tip">Infrastructure sitting in front of the API — auth, routing, rate limits. When it intercepts a call, you get its response (often an HTML login page), not the API&#x27;s.</span></span>, <span class="gloss" tabindex="0">WAF<span class="gloss-tip">Web Application Firewall: a bouncer in front of the API that blocks suspicious traffic. It can return HTML challenge pages where your client expected JSON.</span></span>, rate limiter in front)</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Check whether the response body matches any declared schema</li><li>Reproduce against the documented environment</li></ul>
+      <p><strong>Fix:</strong> Handle the status in the client and document it in the spec.</p>
+    </div>
+    <div class="finding">
+      <h4>Authentication failed (<span class="gloss" tabindex="0">401<span class="gloss-tip">HTTP status meaning &#x27;who are you?&#x27; — no valid credential arrived. Expired token, wrong-environment token, or the header never got sent.</span></span>)
+        <span class="badge cat">auth</span></h4>
+      <p><strong>What the API expects:</strong> The API expects a valid credential on every request — usually an Authorization: Bearer &lt;token&gt; header. This operation declares: api_key (apiKey, header &#x27;api_key&#x27;); petstore_auth (<span class="gloss" tabindex="0">oauth2<span class="gloss-tip">The standard &#x27;log in and get a token&#x27; system. Your app sends the user to an auth server, gets back a token, and sends that token with API calls. Scopes say what the token is allowed to do.</span></span>, scopes: write:pets, read:pets, auth <span class="gloss" tabindex="0">endpoint<span class="gloss-tip">One specific API address + method, like POST /pet. Think of it as one door into the API, each door expecting a specific shape of data.</span></span> https://petstore3.swagger.io/oauth/authorize).</p>
+      <p><strong>Likely causes</strong></p><ul><li>No Authorization/api_key header in the captured request at all</li><li>No Authorization/api_key header in the captured request at all</li><li>No Authorization/api_key header in the captured request at all</li><li>Token expired (short-lived JWTs are the usual suspect)</li><li>Token for the wrong environment (dev token against prod)</li><li>Header stripped by a proxy or missing in this code path</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Decode the <span class="gloss" tabindex="0">JWT<span class="gloss-tip">JSON Web Token: a signed token carrying claims like who you are (sub), who issued it (iss), and when it expires (exp). Most 401s are an expired exp.</span></span> and check exp/aud/iss claims</li><li>Confirm the token was minted for this environment</li><li>Check the captured request headers for Authorization</li></ul>
+      <p><strong>Fix:</strong> Refresh the token / fix the credential for this environment.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;id&quot;: 1,</span>
+<span>  &quot;name&quot;: &quot;Rex&quot;,</span>
+<span>  &quot;photoUrls&quot;: [],</span>
+<span>  &quot;status&quot;: &quot;available&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /pet/{petId}
+    <span class="badge fail">1 violation(s)</span></h2>
+  <p class="muted">https://petstore3.swagger.io/api/v3/pet/1 &middot; HTTP 401</p>
+  <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>response</td><td><code>(status)</code></td><td>status</td><td>one of [200, 400, 404]</td><td>401</td></tr></tbody></table>
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Response status is not in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>
+        <span class="badge cat">contract</span></h4>
+      <p><strong>What the API expects:</strong> The <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> declares one of [200, 400, <span class="gloss" tabindex="0">404<span class="gloss-tip">HTTP status meaning &#x27;nothing here.&#x27; For APIs it&#x27;s often not a missing resource but a wrong base URL or missing version prefix like /api/v3.</span></span>]; the API returned <span class="gloss" tabindex="0">401<span class="gloss-tip">HTTP status meaning &#x27;who are you?&#x27; — no valid credential arrived. Expired token, wrong-environment token, or the header never got sent.</span></span>. The client has no defined handling for this.</p>
+      <p><strong>Likely causes</strong></p><ul><li>API added a new outcome (e.g. 202 async, 409 conflict) without updating the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span></li><li>Environment behaves differently from the documented one (auth <span class="gloss" tabindex="0">gateway<span class="gloss-tip">Infrastructure sitting in front of the API — auth, routing, rate limits. When it intercepts a call, you get its response (often an HTML login page), not the API&#x27;s.</span></span>, <span class="gloss" tabindex="0">WAF<span class="gloss-tip">Web Application Firewall: a bouncer in front of the API that blocks suspicious traffic. It can return HTML challenge pages where your client expected JSON.</span></span>, rate limiter in front)</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Check whether the response body matches any declared schema</li><li>Reproduce against the documented environment</li></ul>
+      <p><strong>Fix:</strong> Handle the status in the client and document it in the spec.</p>
+    </div>
+    <div class="finding">
+      <h4>Authentication failed (<span class="gloss" tabindex="0">401<span class="gloss-tip">HTTP status meaning &#x27;who are you?&#x27; — no valid credential arrived. Expired token, wrong-environment token, or the header never got sent.</span></span>)
+        <span class="badge cat">auth</span></h4>
+      <p><strong>What the API expects:</strong> The API expects a valid credential on every request — usually an Authorization: Bearer &lt;token&gt; header. This operation declares: api_key (apiKey, header &#x27;api_key&#x27;); petstore_auth (<span class="gloss" tabindex="0">oauth2<span class="gloss-tip">The standard &#x27;log in and get a token&#x27; system. Your app sends the user to an auth server, gets back a token, and sends that token with API calls. Scopes say what the token is allowed to do.</span></span>, scopes: write:pets, read:pets, auth <span class="gloss" tabindex="0">endpoint<span class="gloss-tip">One specific API address + method, like POST /pet. Think of it as one door into the API, each door expecting a specific shape of data.</span></span> https://petstore3.swagger.io/oauth/authorize).</p>
+      <p><strong>Likely causes</strong></p><ul><li>No Authorization/api_key header in the captured request at all</li><li>No Authorization/api_key header in the captured request at all</li><li>No Authorization/api_key header in the captured request at all</li><li>Token expired (short-lived JWTs are the usual suspect)</li><li>Token for the wrong environment (dev token against prod)</li><li>Header stripped by a proxy or missing in this code path</li></ul>
+      <p><strong>Check next</strong></p><ul><li>Decode the <span class="gloss" tabindex="0">JWT<span class="gloss-tip">JSON Web Token: a signed token carrying claims like who you are (sub), who issued it (iss), and when it expires (exp). Most 401s are an expired exp.</span></span> and check exp/aud/iss claims</li><li>Confirm the token was minted for this environment</li><li>Check the captured request headers for Authorization</li></ul>
+      <p><strong>Fix:</strong> Refresh the token / fix the credential for this environment.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;id&quot;: 1,</span>
+<span>  &quot;name&quot;: &quot;Rex&quot;,</span>
+<span>  &quot;photoUrls&quot;: [],</span>
+<span>  &quot;status&quot;: &quot;available&quot;</span>
+<span>}</span></pre></div>
   </div>
 </section>
 </body>
