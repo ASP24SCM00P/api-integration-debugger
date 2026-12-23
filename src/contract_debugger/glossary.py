@@ -105,6 +105,18 @@ GLOSSARY = {
         "Debugging shifts from 'my request failed' to 'their "
         "event never arrived / arrived malformed.'",
         None),
+    "csrf": (
+        "Cross-Site Request Forgery: a malicious site tricks your "
+        "browser into sending a request to an API you're logged "
+        "into, riding your cookies. Defenses: SameSite cookies, "
+        "CSRF tokens, checking Origin.",
+        None),
+    "access control": (
+        "The rules deciding who may do what. Broken access "
+        "control (OWASP #1) is when the API checks you're logged "
+        "in but not that this record is yours — the classic "
+        "change-the-ID-in-the-URL bug.",
+        None),
     "jwt": (
         "JSON Web Token: a signed token carrying claims like who "
         "you are (sub), who issued it (iss), and when it expires "
@@ -128,6 +140,80 @@ GLOSSARY = {
         None),
 }
 
+# Learn-more links shown inside glossary tooltips. Add articles
+# here as you find good ones — one line per term.
+LEARN_MORE = {
+    "preflight": ("MDN: CORS preflight",
+                  "https://developer.mozilla.org/en-US/docs/"
+                  "Web/HTTP/CORS#preflighted_requests"),
+    "cors": ("MDN: CORS guide",
+             "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS"),
+    "openapi": ("OpenAPI specification",
+                "https://spec.openapis.org/oas/latest.html"),
+    "oauth2": ("OAuth 2.0 simplified",
+               "https://aaronparecki.com/oauth-2-simplified/"),
+    "csrf": (
+        "Cross-Site Request Forgery: a malicious site tricks your "
+        "browser into sending a request to an API you're logged "
+        "into, riding your cookies. Defenses: SameSite cookies, "
+        "CSRF tokens, checking Origin.",
+        None),
+    "access control": (
+        "The rules deciding who may do what. Broken access "
+        "control (OWASP #1) is when the API checks you're logged "
+        "in but not that this record is yours — the classic "
+        "change-the-ID-in-the-URL bug.",
+        None),
+    "jwt": ("jwt.io introduction",
+            "https://jwt.io/introduction"),
+    "401": ("MDN: 401 Unauthorized",
+            "https://developer.mozilla.org/en-US/docs/Web/HTTP/"
+            "Status/401"),
+    "403": ("MDN: 403 Forbidden",
+            "https://developer.mozilla.org/en-US/docs/Web/HTTP/"
+            "Status/403"),
+    "404": ("MDN: 404 Not Found",
+            "https://developer.mozilla.org/en-US/docs/Web/HTTP/"
+            "Status/404"),
+    "429": ("MDN: 429 Too Many Requests",
+            "https://developer.mozilla.org/en-US/docs/Web/HTTP/"
+            "Status/429"),
+    "har": ("HAR format spec",
+            "https://w3c.github.io/web-performance/specs/HAR/Overview.html"),
+    "webhook": ("What are webhooks",
+                "https://www.redhat.com/en/topics/automation/"
+                "what-is-a-webhook"),
+    "idempotent": ("MDN: Idempotent methods",
+                   "https://developer.mozilla.org/en-US/docs/Web/"
+                   "HTTP/Methods#idempotent_methods"),
+    "csrf": ("MDN: CSRF attacks",
+             "https://developer.mozilla.org/en-US/docs/Web/"
+             "Security/Attacks/CSRF"),
+    "access control": ("OWASP A01: Broken Access Control",
+                       "https://top10.owasp.org/2021/"
+                       "A01_2021-Broken_Access_Control/"),
+    "403": ("OWASP A01: Broken Access Control",
+            "https://top10.owasp.org/2021/"
+            "A01_2021-Broken_Access_Control/"),
+    "rate limit": ("Rate limiting explained",
+                   "https://www.cloudflare.com/learning/bots/"
+                   "what-is-rate-limiting/"),
+}
+
+# Broader reading for the report footer — not tied to one term.
+MORE_READING = [
+    ("How to use an API (Zapier) — gentle start for newcomers",
+     "https://zapier.com/blog/how-to-use-api/"),
+    ("HTTP response status codes (MDN)",
+     "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status"),
+    ("Getting started with OpenAPI",
+     "https://learn.openapis.org/"),
+    ("The Beginner's Guide to API Integrations (Prismatic)",
+     "https://prismatic.io/guides/api-integrations-beginners-guide/"),
+    ("OpenTelemetry: signals (traces, metrics, logs)",
+     "https://opentelemetry.io/docs/concepts/signals/"),
+]
+
 _TERMS = sorted(GLOSSARY, key=len, reverse=True)
 _PATTERN = re.compile(
     r"\b(" + "|".join(re.escape(t) for t in _TERMS) + r")\b",
@@ -150,6 +236,12 @@ def glossify(text: str) -> str:
         if diagram:
             tip += "<br><br><code>" + html.escape(diagram) \
                 .replace("\n", "<br>") + "</code>"
+        if key in LEARN_MORE:
+            label, url = LEARN_MORE[key]
+            tip += (f'<br><br><a href="{html.escape(url)}" '
+                    f'target="_blank" rel="noopener" '
+                    f'style="color:#9db4ff">Learn more: '
+                    f'{html.escape(label)}</a>')
         return (f'<span class="gloss" tabindex="0">{term}'
                 f'<span class="gloss-tip">{tip}</span></span>')
 

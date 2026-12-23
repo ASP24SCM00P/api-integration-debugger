@@ -6,7 +6,7 @@ file you can open in a browser or attach to a CI run.
 import html
 import json
 
-from .glossary import glossify
+from .glossary import LEARN_MORE, MORE_READING, glossify
 
 
 def _esc(value) -> str:
@@ -191,6 +191,17 @@ def render_html(title: str, results: list, total_entries: int,
 {_patterns_html(patterns or [])}
 {''.join(sections) if sections else
  '<p class="muted">No entries matched any endpoint in the spec.</p>'}
+<section class="entry">
+<h2>Learning API integrations?</h2>
+<p class="muted">Good starting points for the concepts in this
+report. Hover any dotted-underlined word above for a plain-English
+explanation, then go deeper here:</p>
+<ul>
+{''.join(f'<li><a href="{_esc(url)}" target="_blank" '
+         f'rel="noopener">{_esc(label)}</a></li>'
+         for label, url in list(LEARN_MORE.values()) + MORE_READING)}
+</ul>
+</section>
 </body>
 </html>
 """
