@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "contract-debugger"
-version = "0.3.0"
+version = "0.3.1"
 description = "Catch API contract drift and diagnose integration failures: real traffic (HAR) vs OpenAPI contract, with plain-English root-cause diagnosis"
 readme = "README.md"
 requires-python = ">=3.9"
