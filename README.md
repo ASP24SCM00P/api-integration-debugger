@@ -16,13 +16,34 @@ pip install contract-debugger
 
 Capture traffic: browser DevTools → Network tab → reproduce the
 integration problem → right-click → "Save all as HAR with content".
-Get the API's OpenAPI spec (usually `/openapi.json` or
-`/v3/api-docs`). Then:
+Then run it one of two ways — the tool picks the mode from whether
+you give it a spec:
+
+**You have the API's OpenAPI spec** (usually `/openapi.json` or
+`/v3/api-docs`) — contract mode. Every call is checked against the
+contract: missing fields, wrong types, unknown enum values.
 
 ```bash
 contract-debugger --spec openapi.json --har traffic.har --html report.html
 open report.html
 ```
+
+**No spec, or the docs are wrong/missing** — just leave `--spec`
+out. The tool diagnoses environment problems (auth failures, CORS
+preflights, rate limits, HTML-instead-of-JSON, slow calls, session
+patterns) and learns the API's shape from your successful calls,
+flagging calls that break that pattern. Inferred findings are
+labeled "inferred, no contract" — they describe what the API
+actually does, not what a contract promises.
+
+```bash
+contract-debugger --har traffic.har --html report.html
+open report.html
+```
+
+Rule of thumb: spec if you have one (stronger checks), no spec if
+you don't (still catches the failures that happen before the
+contract even matters).
 
 Exit codes: 0 = clean, 1 = contract violations, 2 = nothing
 matched the spec (unmatched entries still diagnosed) — so it drops

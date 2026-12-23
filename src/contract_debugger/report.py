@@ -29,6 +29,81 @@ def _payload_html(payload, violations) -> str:
     return "<pre>" + "\n".join(out) + "</pre>"
 
 
+def _owner(finding):
+    """Who probably fixes this: you, the API team, or the environment."""
+    cat = (finding.get("category") or "").lower()
+    if cat in ("contract", "request"):
+        return ("Your code", "owner-you")
+    if cat in ("auth", "environment", "network", "cors"):
+        return ("Setup / environment", "owner-env")
+    if cat in ("server", "response", "upstream"):
+        return ("API side", "owner-api")
+    return ("Start here", "owner-you")
+
+
+def _plain_english(result):
+    """One sentence a beginner can repeat back: the aha line."""
+    violations = result["violations"]
+    findings = result.get("findings", [])
+    endpoint = result["endpoint"]
+    if not violations and not findings:
+        return (f"{endpoint} did exactly what the contract promised. "
+                "Nothing to fix here.")
+    if findings:
+        first = findings[0]
+        return (f"{endpoint}: {first['title'].rstrip('.')}. "
+                f"{first['expectation']}")
+    v = violations[0]
+    more = (f" Plus {len(violations) - 1} more below."
+            if len(violations) > 1 else "")
+    return (f"{endpoint} sent `{v.field}` as {v.actual}, but the "
+            f"contract expects {v.expected}.{more}")
+
+
+def _verdict(results, matched, total_entries, total_violations):
+    """The top banner: health score + the one thing to fix first."""
+    checked = max(matched, 1)
+    clean = sum(1 for r in results
+                if not r["violations"] and not r.get("findings"))
+    attention = sum(1 for r in results
+                    if not r["violations"] and r.get("findings"))
+    score = round(100 * clean / checked) if matched else 0
+    if total_violations == 0 and attention:
+        headline = (f"{attention} call"
+                    f"{'s' if attention != 1 else ''} need"
+                    f"{'s' if attention == 1 else ''} attention")
+        first = next(r for r in results if r.get("findings"))
+        sub = ("No contract violations, but something is off. "
+               "Start here: " + _plain_english(first))
+        cls = "verdict-warn"
+    elif total_violations == 0 and matched:
+        headline = "Everything looks healthy"
+        sub = ("Every call checked did what was expected. "
+               "This is what healthy integration traffic looks like.")
+        cls = "verdict-ok"
+    elif not matched:
+        headline = "Nothing matched the contract"
+        sub = ("No captured call hit an endpoint in the spec. That "
+               "usually means wrong host, wrong version, or the "
+               "browser blocked the call before it left — see the "
+               "diagnosis below.")
+        cls = "verdict-bad"
+    else:
+        headline = (f"{total_violations} thing"
+                    f"{'s' if total_violations != 1 else ''} broke "
+                    "the contract")
+        first_bad = next(r for r in results if r["violations"])
+        sub = ("Fix first: " + _plain_english(first_bad))
+        cls = "verdict-bad" if score < 50 else "verdict-warn"
+    return f"""
+<div class="verdict {cls}">
+  <div class="score"><div class="score-num">{clean}/{checked}</div>
+    <div class="score-label">calls clean</div></div>
+  <div><h2 class="verdict-head">{_esc(headline)}</h2>
+  <p class="verdict-sub">{glossify(sub)}</p></div>
+</div>"""
+
+
 def _violation_rows(violations) -> str:
     rows = []
     for v in violations:
@@ -43,25 +118,57 @@ def _violation_rows(violations) -> str:
     return "\n".join(rows)
 
 
+# One line of senior-dev wisdom per problem family: the thing a
+# senior says to a junior before they start changing code.
+_SENIOR_NOTE = {
+    "contract": "When the shape is wrong, compare your payload "
+                "against the spec field by field before touching "
+                "logic. Nine times out of ten it is a rename, a "
+                "type, or a version mismatch.",
+    "auth": "401 means 'who are you', 403 means 'not you'. "
+            "Different problems, different fixes — never debug "
+            "them the same way.",
+    "environment": "If it works in one place and not another, "
+                   "the code is rarely the difference. Compare "
+                   "URLs, keys, and config between environments "
+                   "first.",
+}
+
+
 def _findings_html(findings) -> str:
+    """Diagnosis, the way a senior walks a junior through it:
+    what happened, the usual cause, what to do — in that order,
+    and nothing else unless they ask for more."""
     if not findings:
         return ""
     blocks = []
     for f in findings:
-        causes = "".join(f"<li>{glossify(c)}</li>"
-                         for c in f["likely_causes"])
-        checks = "".join(f"<li>{glossify(c)}</li>" for c in f["checks"])
+        owner, owner_cls = _owner(f)
+        causes = f["likely_causes"]
+        usual = glossify(causes[0]) if causes else ""
+        others = "".join(f"<li>{glossify(c)}</li>"
+                         for c in causes[1:])
+        others_html = (
+            f"<details><summary>Other possibilities</summary>"
+            f"<ul>{others}</ul></details>" if others else "")
+        steps = list(f["checks"][:2]) + [f["fix"]]
+        steps_html = "".join(
+            f"<li>{glossify(step)}</li>" for step in steps)
+        note = _SENIOR_NOTE.get((f["category"] or "").lower(), "")
+        note_html = (f'<p class="senior-note">{glossify(note)}</p>'
+                     if note else "")
         blocks.append(f"""
     <div class="finding">
       <h4>{glossify(f['title'])}
-        <span class="badge cat">{_esc(f['category'])}</span></h4>
-      <p><strong>What the API expects:</strong> {glossify(f['expectation'])}</p>
-      <p><strong>Likely causes</strong></p><ul>{causes}</ul>
-      <p><strong>Check next</strong></p><ul>{checks}</ul>
-      <p><strong>Fix:</strong> {glossify(f['fix'])}</p>
+        <span class="badge {owner_cls}">{owner}</span></h4>
+      <p class="what">{glossify(f['expectation'])}</p>
+      <p class="usual"><strong>Usually it's this:</strong> {usual}</p>
+      {others_html}
+      <p class="do-label">Do this</p>
+      <ol class="do-steps">{steps_html}</ol>
+      {note_html}
     </div>""")
     return '<h3>Diagnosis</h3>' + "".join(blocks)
-
 
 def _patterns_html(patterns) -> str:
     if not patterns:
@@ -94,9 +201,16 @@ def render_html(title: str, results: list, total_entries: int,
     sections = []
     for r in results:
         violations = r["violations"]
-        status_cls = "ok" if not violations else "fail"
-        status_text = "clean" if not violations else \
-            f"{len(violations)} violation(s)"
+        findings = r.get("findings", [])
+        if violations:
+            status_cls = "fail"
+            status_text = f"{len(violations)} violation(s)"
+        elif findings:
+            status_cls = "warn"
+            status_text = "needs attention"
+        else:
+            status_cls = "ok"
+            status_text = "clean"
         req_v = [v for v in violations if v.location == "request"]
         res_v = [v for v in violations if v.location == "response"]
         table = ""
@@ -111,6 +225,8 @@ def render_html(title: str, results: list, total_entries: int,
   <h2>{_esc(r['endpoint'])}
     <span class="badge {status_cls}">{status_text}</span></h2>
   <p class="muted">{_esc(r['url'])} &middot; HTTP {_esc(r['status'])}</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    {glossify(_plain_english(r))}</div>
   {table}
   {_findings_html(r.get('findings', []))}
   <div class="cols">
@@ -141,6 +257,7 @@ def render_html(title: str, results: list, total_entries: int,
             border-radius: 999px; vertical-align: middle; }}
   .badge.ok {{ background: #e3f6e8; color: #146c2e; }}
   .badge.fail {{ background: #fde4e4; color: #a11313; }}
+  .badge.warn {{ background: #fff3d6; color: #7a5200; }}
   .badge.cat {{ background: #e8e8f8; color: #33337a;
                 text-transform: uppercase; font-size: .68rem; }}
   .finding {{ border-left: 3px solid #6a6ae0; padding: .25rem 0
@@ -175,6 +292,53 @@ def render_html(title: str, results: list, total_entries: int,
                      font-size: .8rem; white-space: normal; }}
   .gloss:hover .gloss-tip, .gloss:focus .gloss-tip {{
                 display: block; }}
+
+  .verdict {{ display: flex; gap: 1.25rem; align-items: center;
+             border-radius: 14px; padding: 1.1rem 1.25rem;
+             margin: 1rem 0; border: 1px solid #e2e2ea;
+             background: #fff; }}
+  .verdict-ok {{ border-left: 6px solid #1d9e4b; }}
+  .verdict-warn {{ border-left: 6px solid #e8a13a; }}
+  .verdict-bad {{ border-left: 6px solid #d93a3a; }}
+  .score {{ text-align: center; min-width: 84px; }}
+  .score-num {{ font-size: 2.6rem; font-weight: 800; line-height: 1; }}
+  .verdict-ok .score-num {{ color: #146c2e; }}
+  .verdict-warn .score-num {{ color: #b56a00; }}
+  .verdict-bad .score-num {{ color: #a11313; }}
+  .score-label {{ color: #666; font-size: .78rem;
+                 text-transform: uppercase; letter-spacing: .04em; }}
+  .verdict-head {{ margin: 0 0 .3rem; font-size: 1.25rem; }}
+  .verdict-sub {{ margin: 0; color: #444; font-size: .95rem;
+                 line-height: 1.5; }}
+  .aha {{ background: #f4f4ff; border: 1px solid #dcdcff;
+         border-radius: 10px; padding: .8rem 1rem; margin: .75rem 0;
+         font-size: .97rem; line-height: 1.55; }}
+  .aha-label {{ display: block; font-size: .72rem; font-weight: 700;
+               text-transform: uppercase; letter-spacing: .06em;
+               color: #5555b8; margin-bottom: .25rem; }}
+  .badge.owner-you {{ background: #fff3d6; color: #7a5200; }}
+  .badge.owner-api {{ background: #e3f0ff; color: #14509e; }}
+  .badge.owner-env {{ background: #ffe9f3; color: #9e1460; }}
+  @media (max-width: 600px) {{
+    .verdict {{ flex-direction: column; align-items: flex-start; }}
+    .cards {{ flex-direction: column; }} }}
+
+  .finding .what {{ font-size: .97rem; line-height: 1.55; }}
+  .finding .usual {{ background: #fff8e8; border-radius: 8px;
+                    padding: .55rem .8rem; font-size: .93rem; }}
+  .finding details {{ margin: .4rem 0; font-size: .9rem;
+                     color: #555; }}
+  .finding summary {{ cursor: pointer; color: #5555b8; }}
+  .do-label {{ font-size: .72rem; font-weight: 700;
+              text-transform: uppercase; letter-spacing: .06em;
+              color: #146c2e; margin: .7rem 0 .2rem; }}
+  .do-steps {{ margin: .2rem 0 .5rem; padding-left: 1.3rem;
+              font-size: .93rem; line-height: 1.55; }}
+  .do-steps li:last-child {{ font-weight: 600; }}
+  .senior-note {{ border-left: 3px solid #e8a13a;
+                 background: #fffdf5; padding: .5rem .8rem;
+                 font-size: .9rem; color: #5a4a1a;
+                 border-radius: 0 8px 8px 0; }}
 </style>
 </head>
 <body>
@@ -188,6 +352,7 @@ def render_html(title: str, results: list, total_entries: int,
   <div class="card"><div class="num">{clean}</div>
     <div class="label">clean entries</div></div>
 </div>
+{_verdict(results, matched, total_entries, total_violations)}
 {_patterns_html(patterns or [])}
 {''.join(sections) if sections else
  '<p class="muted">No entries matched any endpoint in the spec.</p>'}
