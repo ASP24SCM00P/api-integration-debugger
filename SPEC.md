@@ -36,12 +36,6 @@ coding agents can call it to verify their own integration work.
 3. LLM explainer (API key or Ollama local; core works without it).
 4. MCP server wrapper.
 
-## Measured result (resume metric)
-Seed ~30 known integration bugs across the demo services. Report detection
-rate and time-to-diagnosis vs manual log reading.
-Target bullet: "Built contract-drift debugger (Python, MCP) detecting
-X/30 seeded integration faults; median diagnosis Y min vs Z manual."
-
 ## Non-goals
 - Generic "AI fixes my code" (owned by Cursor/Copilot).
 - Full API gateway / traffic proxy in v1 (HAR + logs first).

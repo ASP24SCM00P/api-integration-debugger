@@ -4,9 +4,9 @@ Catches contract drift between systems: compares real API traffic against
 the OpenAPI contract and reports exactly what mismatched — renamed fields,
 type changes, unknown enum values, missing required fields.
 
-Detection is deterministic (no AI required). An LLM layer (planned) explains
-root cause and drafts the fix. An MCP server (planned) lets coding agents
-call it to verify their own integration work.
+Detection and diagnosis are deterministic (no AI required): a
+knowledge layer explains likely root cause in plain English, and an
+MCP server lets coding agents verify their own integration work.
 
 ## Install and use
 
@@ -31,9 +31,9 @@ into CI as a contract-drift gate.
 For coding agents, the same engine runs as an MCP server:
 `contract-debugger-mcp` (see MCP section below).
 
-## Quick start (slice 1: CLI validator)
+## Try the bundled example
 
-No dependencies beyond Python 3.11+.
+No dependencies beyond Python 3.9+.
 
 ```bash
 cd api-integration-debugger
@@ -79,15 +79,14 @@ Export your API's OpenAPI spec as JSON. Point the CLI at both.
 
 ## Roadmap
 
-1. ✅ CLI validator (spec + HAR → violations)
-2. Web dashboard with expected-vs-actual diff view
-3. LLM explainer (API key or Ollama; core works without it)
-4. MCP server: `validate_payload`, `explain_failure`, `check_contract_drift`
-5. Demo services (Spring Boot + Node) with toggleable seeded bugs
+- LLM explainer for cases the deterministic rules don't cover
+  (core works without it)
+- Demo services with toggleable seeded bugs
+- Evidence-linked findings and a feedback loop
 
 See [SPEC.md](SPEC.md) for the full design.
 
-## Slice 2: HTML report
+## HTML report
 
 Add `--html report.html` to any run and the CLI also writes a
 standalone report page: summary counts, a violation table
@@ -102,7 +101,7 @@ PYTHONPATH=src python3 -m contract_debugger.cli \
   --html report.html
 ```
 
-## Slice 3: MCP server (tool for coding agents)
+## MCP server (tool for coding agents)
 
 The same validator as an MCP server, so a coding agent can check
 its own integration work against the contract while it writes code.
@@ -130,10 +129,10 @@ Example client config (Claude Code / Cursor style):
 }
 ```
 
-## Slice 4: knowledge layer in the report
+## Diagnosis: the knowledge layer
 
 Violations say *what* mismatched; integration debugging needs *why*.
-The HTML report now adds a Diagnosis section per entry, from a
+The HTML report adds a Diagnosis section per entry, from a
 deterministic knowledge base (`knowledge.py`) over violation kind,
 HTTP status, headers, content types, and timing:
 
@@ -147,25 +146,25 @@ HTTP status, headers, content types, and timing:
 - **Check next** — how to verify each cause from the capture
 - **Fix** — the concrete next action
 
-## Slice 5: spec-mined knowledge
+## Spec-mined diagnosis
 
-Diagnosis now reads the spec itself, not just generic rules:
+Diagnosis reads the spec itself, not just generic rules:
 security schemes (a 401 names this API's actual auth flow and
 required scopes, and flags a missing Authorization header in the
 capture), field descriptions/examples/formats quoted into
 expectations, declared error-response descriptions, and spec
 server URLs compared against the captured URL on 404.
 
-## Slice 6: diagnose unmatched entries
+## Unmatched entries are diagnosed too
 
 Environment failures often happen before contract matching is
-possible. Entries matching no endpoint are now diagnosed instead of
+possible. Entries matching no endpoint are diagnosed instead of
 skipped: CORS preflight failures (OPTIONS without
 Access-Control-Allow-Origin — the browser killed the real request),
 blocked/no-response calls, redirects, gateway HTML, and plain
 wrong-spec/wrong-environment traffic.
 
-## Slice 7: hover glossary (Dumb It Down, in the report)
+## Hover glossary
 
 Beginners stall on words like "preflight" mid-diagnosis. Glossary
 terms in the report get a dotted underline; hovering or tapping
@@ -176,14 +175,13 @@ questions.
 
 ## Benchmark
 
-27/30 seeded integration problems caught and explained (90%) —
-see [BENCHMARK.md](BENCHMARK.md) for method and the 3 known gaps
-(format validation, loose-schema unknown fields, numeric bounds).
+30/30 seeded integration problems caught and explained —
+see [BENCHMARK.md](BENCHMARK.md) for method and history.
 
-## Slice 9: cross-entry pattern detection
+## Cross-entry pattern detection
 
 Single entries say what failed; the sequence says why. The report
-now opens with Session patterns: auth cliff (credential expired
+opens with Session patterns: auth cliff (credential expired
 mid-session), rate-limit onset, systematic drift on one field,
 latency degradation, and every-call-failed environment suspicion —
 each with evidence, meaning, and fix.

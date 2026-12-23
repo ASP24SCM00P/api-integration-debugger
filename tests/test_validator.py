@@ -121,3 +121,33 @@ def test_cross_entry_patterns():
                for s in (200, 200, 200, 429, 429)]
     patterns = detect_patterns(entries, [])
     assert any("Rate limit" in p["title"] for p in patterns)
+
+
+def test_composition_and_nullable():
+    from contract_debugger.validator import validate
+    v = lambda s, val: validate({}, s, val, "request", "POST /x", "f")
+    assert v({"allOf": [{"type": "object", "properties":
+                         {"a": {"type": "integer"}}}]}, {"a": "x"})
+    assert v({"oneOf": [{"type": "string"},
+                        {"type": "integer"}]}, True)
+    assert not v({"oneOf": [{"type": "string"},
+                            {"type": "integer"}]}, "x")
+    assert v({"required": ["a"]}, {})
+    assert not v({"type": "string", "nullable": True}, None)
+    assert not v({"type": ["string", "null"]}, None)
+    assert not v({"type": "object", "properties": {},
+                  "additionalProperties": {"type": "integer"}},
+                 {"k": 1})
+    assert v({"type": "object", "properties": {},
+              "additionalProperties": {"type": "integer"}},
+             {"k": "x"})
+
+
+def test_literal_path_beats_template():
+    from contract_debugger.spec import find_operation
+    spec = {"paths": {"/users/{id}": {"get": {"id": "byId"}},
+                      "/users/me": {"get": {"id": "me"}}}}
+    assert find_operation(spec, "GET",
+                          "https://x/users/me")[0] == "GET /users/me"
+    assert find_operation(spec, "GET",
+                          "https://x/users/42")[0] == "GET /users/{id}"

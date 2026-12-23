@@ -92,17 +92,57 @@ def validate(spec, schema, value, location, endpoint, field="") -> list:
     violations = []
     label = field or "(root)"
 
+    # Composition: allOf = every subschema must pass;
+    # oneOf/anyOf = at least one must pass cleanly.
+    for sub in schema.get("allOf", []):
+        violations += validate(spec, sub, value, location,
+                               endpoint, field)
+    for key in ("oneOf", "anyOf"):
+        if key in schema:
+            attempts = [validate(spec, sub, value, location,
+                                 endpoint, field)
+                        for sub in schema[key]]
+            if not any(not a for a in attempts):
+                violations.append(Violation(
+                    location, endpoint, label, key,
+                    f"match one of {len(attempts)} schemas",
+                    f"{_type_name(value)} {value!r}"))
+    if "not" in schema:
+        if not validate(spec, schema["not"], value, location,
+                        endpoint, field):
+            violations.append(Violation(
+                location, endpoint, label, "not",
+                "not match forbidden schema", repr(value)))
+
+    # Nullable: OpenAPI 3.0 nullable:true, 3.1 type lists.
+    if value is None and schema.get("nullable"):
+        return violations
+
     if "enum" in schema and value not in schema["enum"]:
         violations.append(Violation(location, endpoint, label, "enum",
                                     f"one of {schema['enum']}", repr(value)))
         return violations
 
     expected_type = schema.get("type")
-    if expected_type and not _type_ok(expected_type, value):
+    if isinstance(expected_type, list):
+        if not any(_type_ok(t, value) for t in expected_type):
+            violations.append(Violation(
+                location, endpoint, label, "type",
+                " or ".join(expected_type),
+                f"{_type_name(value)} {value!r}"))
+            return violations
+        expected_type = _type_name(value)
+    elif expected_type and not _type_ok(expected_type, value):
         violations.append(Violation(location, endpoint, label, "type",
                                     expected_type,
                                     f"{_type_name(value)} {value!r}"))
         return violations
+    # Infer object/array from structure when type is omitted.
+    if not expected_type:
+        if "properties" in schema or "required" in schema:
+            expected_type = "object"
+        elif "items" in schema:
+            expected_type = "array"
 
     fmt = schema.get("format")
     if fmt in _FORMATS and isinstance(value, str) \
@@ -174,6 +214,12 @@ def validate(spec, schema, value, location, endpoint, field="") -> list:
             if key in properties:
                 violations += validate(spec, properties[key], val,
                                        location, endpoint, path)
+            elif isinstance(schema.get("additionalProperties"),
+                            dict):
+                # Map type: extra keys are values of this schema.
+                violations += validate(
+                    spec, schema["additionalProperties"], val,
+                    location, endpoint, path)
             else:
                 strict = schema.get("additionalProperties") is False
                 violations.append(Violation(

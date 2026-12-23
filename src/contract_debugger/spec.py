@@ -34,8 +34,13 @@ def find_operation(spec: dict, method: str, url: str):
             candidates.append("/")
         elif path.startswith(base + "/"):
             candidates.append(path[len(base):])
+    # Literal segments beat templated ones: /users/me must win
+    # over /users/{id} regardless of declaration order.
+    templates = sorted(
+        spec.get("paths", {}).items(),
+        key=lambda kv: kv[0].count("{"))
     for candidate in candidates:
-        for template, methods in spec.get("paths", {}).items():
+        for template, methods in templates:
             if _path_regex(template).match(candidate):
                 operation = methods.get(method.lower())
                 if operation is not None:
