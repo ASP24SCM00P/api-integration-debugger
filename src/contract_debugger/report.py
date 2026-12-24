@@ -47,7 +47,7 @@ def _plain_english(result):
     findings = result.get("findings", [])
     endpoint = result["endpoint"]
     if not violations and not findings:
-        return (f"{endpoint} did exactly what the contract promised. "
+        return (f"{endpoint} worked as expected. "
                 "Nothing to fix here.")
     if findings:
         first = findings[0]
@@ -196,7 +196,8 @@ def render_html(title: str, results: list, total_entries: int,
     matched = matched_count if matched_count is not None \
         else len(results)
     total_violations = sum(len(r["violations"]) for r in results)
-    clean = sum(1 for r in results if not r["violations"])
+    clean = sum(1 for r in results
+                if not r["violations"] and not r.get("findings"))
 
     sections = []
     for r in results:

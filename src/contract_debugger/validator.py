@@ -92,11 +92,26 @@ def validate(spec, schema, value, location, endpoint, field="") -> list:
     violations = []
     label = field or "(root)"
 
-    # Composition: allOf = every subschema must pass;
-    # oneOf/anyOf = at least one must pass cleanly.
-    for sub in schema.get("allOf", []):
-        violations += validate(spec, sub, value, location,
-                               endpoint, field)
+    # Composition: allOf = every subschema must pass. Merge the
+    # parts first: validating each part alone flags fields that
+    # belong to a sibling part as unknown.
+    if schema.get("allOf"):
+        merged = {k: v for k, v in schema.items() if k != "allOf"}
+        properties = dict(merged.get("properties", {}))
+        required = list(merged.get("required", []))
+        for sub in schema["allOf"]:
+            sub = resolve_ref(spec, sub)
+            properties.update(sub.get("properties", {}))
+            required += [r for r in sub.get("required", [])
+                         if r not in required]
+            for key, val in sub.items():
+                if key not in ("properties", "required"):
+                    merged.setdefault(key, val)
+        if properties:
+            merged["properties"] = properties
+        if required:
+            merged["required"] = required
+        schema = merged
     for key in ("oneOf", "anyOf"):
         if key in schema:
             attempts = [validate(spec, sub, value, location,

@@ -151,3 +151,96 @@ def test_literal_path_beats_template():
                           "https://x/users/me")[0] == "GET /users/me"
     assert find_operation(spec, "GET",
                           "https://x/users/42")[0] == "GET /users/{id}"
+
+
+def _entry(status, request=None, url="https://api.example.com/pet"):
+    return {"method": "POST", "url": url, "status": status,
+            "request_json": request, "response_json": {"ok": True},
+            "request_headers": {}, "response_headers": {},
+            "response_mime": "application/json", "time_ms": 50}
+
+
+def test_no_spec_mode_infers_shape():
+    from contract_debugger.cli import check_no_spec
+    entries = [
+        _entry(200, {"id": 1, "name": "Rex", "status": "available"}),
+        _entry(200, {"id": 2, "name": "Fido", "status": "pending"}),
+        _entry(200, {"id": 3, "name": "Spot", "status": "available"}),
+        _entry(400, {"id": "oops", "status": "banana"}),
+    ]
+    violations, matched, results = check_no_spec(entries)
+    kinds = {(v.field, v.kind) for v in violations}
+    assert ("name", "missing") in kinds
+    assert ("id", "type") in kinds
+    assert ("status", "enum") in kinds
+    assert all("inferred" in v.expected for v in violations)
+
+
+def test_snapshot_drift():
+    from contract_debugger.cli import build_snapshot, compare_snapshot
+    before = [_entry(200, {"id": i, "name": "Rex", "status": st})
+              for i, st in enumerate(
+                  ["available", "pending", "available"], 1)]
+    after = [_entry(200, {"id": str(i), "petName": "Rex",
+                          "status": st})
+             for i, st in enumerate(
+                 ["archived", "pending", "archived"], 1)]
+    drift = compare_snapshot(build_snapshot(before),
+                             build_snapshot(after))
+    text = "\n".join(drift)
+    assert "name: field disappeared" in text
+    assert "petName: new field" in text
+    assert "id: type changed integer -> string" in text
+    assert "archived" in text
+    assert compare_snapshot(build_snapshot(before),
+                            build_snapshot(before)) == []
+
+
+def test_allof_merges_properties():
+    from contract_debugger.validator import validate
+    schema = {"type": "object", "allOf": [
+        {"type": "object",
+         "properties": {"id": {"type": "integer"}},
+         "required": ["id"]},
+        {"type": "object",
+         "properties": {"name": {"type": "string"}},
+         "required": ["name"]},
+    ]}
+    # valid payload: fields from both parts, nothing unknown
+    assert validate({}, schema, {"id": 1, "name": "Rex"},
+                    "request", "POST /pet") == []
+    # missing a required field from the second part still fails
+    kinds = {v.kind for v in validate(
+        {}, schema, {"id": 1}, "request", "POST /pet")}
+    assert "missing" in kinds
+
+
+def test_failed_calls_and_drift_fail_the_run(tmp_path):
+    import json as _json
+    from contract_debugger.cli import main
+
+    def har_file(name, entries):
+        path = tmp_path / name
+        path.write_text(_json.dumps({"log": {"entries": [
+            {"request": {"method": e["method"], "url": e["url"],
+                         "headers": [],
+                         "postData": {"text": _json.dumps(
+                             e["request_json"])}},
+             "response": {"status": e["status"], "headers": [],
+                          "content": {"mimeType": "application/json",
+                                      "text": "{}"}},
+             "time": 50} for e in entries]}}))
+        return str(path)
+
+    # a 401 with no contract violations is still a problem
+    auth = har_file("auth.har", [_entry(401, {"id": 1})])
+    assert main(["--har", auth]) == 1
+    # drift fails the run even when every call succeeds
+    before = har_file("before.har", [
+        _entry(200, {"id": i, "name": "Rex"}) for i in (1, 2, 3)])
+    after = har_file("after.har", [
+        _entry(200, {"id": i, "petName": "Rex"}) for i in (1, 2, 3)])
+    snap = str(tmp_path / "snapshot.json")
+    assert main(["--har", before, "--save-snapshot", snap]) == 0
+    assert main(["--har", after,
+                 "--compare-snapshot", snap]) == 1

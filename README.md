@@ -45,6 +45,17 @@ Rule of thumb: spec if you have one (stronger checks), no spec if
 you don't (still catches the failures that happen before the
 contract even matters).
 
+**Drift detection over time:** save the API's inferred shape as a
+baseline, then compare a later capture against it. Renamed fields,
+type changes, and new enum values are reported as drift, and drift
+fails the run (exit 1) so CI catches it.
+
+```bash
+contract-debugger --har traffic.har --save-snapshot snapshot.json
+# later, with a fresh capture:
+contract-debugger --har traffic2.har --compare-snapshot snapshot.json
+```
+
 Exit codes: 0 = clean, 1 = contract violations, 2 = nothing
 matched the spec (unmatched entries still diagnosed) — so it drops
 into CI as a contract-drift gate.

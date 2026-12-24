@@ -326,6 +326,7 @@ def main(argv=None) -> int:
             json.dump(snapshot, f, indent=2)
         print(f"Snapshot saved to {args.save_snapshot} "
               f"({len(snapshot)} endpoint(s))")
+    drift = []
     if args.compare_snapshot:
         with open(args.compare_snapshot) as f:
             old_snapshot = json.load(f)
@@ -352,7 +353,13 @@ def main(argv=None) -> int:
               "endpoint in the spec. No contract checks ran, but "
               "unmatched entries were diagnosed in the report.")
         return 2
-    if not violations:
+    # A run is only OK if nothing failed: violations, failed
+    # calls (no response, 4xx, 5xx), session patterns, and drift
+    # all count. Printing a pattern then exiting 0 would let CI
+    # pass on a broken integration.
+    failed = [e for e in entries
+              if not e["status"] or e["status"] >= 400]
+    if not violations and not failed and not patterns and not drift:
         if spec:
             print(f"OK — {matched} of {len(entries)} entries matched "
                   "the contract, no violations.")
@@ -360,12 +367,24 @@ def main(argv=None) -> int:
             print(f"OK — {len(entries)} entries checked, "
                   "no problems found.")
         return 0
-    kind = "contract violation" if spec else "problem"
-    print(f"{len(violations)} {kind}(s) "
-          f"across {matched} checked entries "
-          f"({len(entries)} total):\n")
-    for v in violations:
-        print(f"  {v}")
+    if violations:
+        kind = "contract violation" if spec else "problem"
+        print(f"{len(violations)} {kind}(s) "
+              f"across {matched} checked entries "
+              f"({len(entries)} total):\n")
+        for v in violations:
+            print(f"  {v}")
+    if failed:
+        print(f"{len(failed)} failed call(s):")
+        for e in failed:
+            print(f"  {e['method']} {e['url']} -> "
+                  f"HTTP {e['status'] or 0}")
+    if patterns:
+        print(f"{len(patterns)} session pattern(s) detected "
+              "(see PATTERN lines above).")
+    if drift:
+        print(f"{len(drift)} drift change(s) since snapshot "
+              "(see DRIFT lines above).")
     return 1
 
 
