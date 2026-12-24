@@ -7,6 +7,7 @@ Usage:
 Exit code 1 if any violation is found (CI-friendly), 0 if clean.
 """
 import argparse
+import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -208,12 +209,104 @@ def check_no_spec(entries: list):
     return violations, len(entries), results
 
 
+def build_snapshot(entries: list) -> dict:
+    """The API shape right now, saved so a later run can diff it.
+
+    The contract the API actually honors today, learned from
+    successful calls — the baseline drift is measured from.
+    """
+    groups = defaultdict(list)
+    for entry in entries:
+        if entry["status"] and 200 <= entry["status"] < 300:
+            groups[(entry["method"],
+                    _path_template(entry["url"]))].append(entry)
+    snapshot = {}
+    for (method, path), group in sorted(groups.items()):
+        endpoint = f"{method} {path}"
+        snapshot[endpoint] = {"samples": len(group)}
+        for location in ("request", "response"):
+            shape = _infer_shape(
+                [e[f"{location}_json"] for e in group])
+            snapshot[endpoint][location] = {
+                field: {
+                    "always": info["always"],
+                    "type": info["types"].most_common(1)[0][0],
+                    "values": sorted(info["values"], key=str)
+                    if 2 <= len(info["values"]) <= 6
+                    and len(info["values"]) * 2 <= len(group) + 1
+                    else None,
+                } for field, info in sorted(shape.items())}
+    return snapshot
+
+
+def compare_snapshot(old: dict, new: dict) -> list:
+    """What changed between two snapshots, in plain words."""
+    drift = []
+    for endpoint in sorted(set(old) | set(new)):
+        if endpoint not in new:
+            drift.append(f"{endpoint}: no successful calls now "
+                         f"(was {old[endpoint]['samples']}) — "
+                         "endpoint gone or broken")
+            continue
+        if endpoint not in old:
+            drift.append(f"{endpoint}: new endpoint, "
+                         f"{new[endpoint]['samples']} successful "
+                         "calls")
+            continue
+        for location in ("request", "response"):
+            before = old[endpoint].get(location, {})
+            after = new[endpoint].get(location, {})
+            for field in sorted(set(before) | set(after)):
+                where = f"{endpoint} {location}.{field}"
+                if field not in after:
+                    drift.append(
+                        f"{where}: field disappeared — it was in "
+                        "successful calls before, now it is gone. "
+                        "Renamed or removed?")
+                elif field not in before:
+                    drift.append(f"{where}: new field appeared "
+                                 f"({after[field]['type']})")
+                else:
+                    if before[field]["type"] != after[field]["type"]:
+                        drift.append(
+                            f"{where}: type changed "
+                            f"{before[field]['type']} -> "
+                            f"{after[field]['type']}")
+                    if before[field]["always"] and \
+                            not after[field]["always"]:
+                        drift.append(
+                            f"{where}: used to be in every "
+                            "successful call, now sometimes absent")
+                    old_values = before[field].get("values")
+                    new_values = after[field].get("values")
+                    if old_values and new_values:
+                        added = [v for v in new_values
+                                 if v not in old_values]
+                        removed = [v for v in old_values
+                                   if v not in new_values]
+                        if added:
+                            drift.append(
+                                f"{where}: new value(s) {added} — "
+                                f"was {old_values}")
+                        if removed:
+                            drift.append(
+                                f"{where}: value(s) {removed} no "
+                                "longer appear")
+    return drift
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", help="OpenAPI spec (JSON); omit "
                         "for no-contract mode")
     parser.add_argument("--har", required=True, help="HAR traffic capture")
     parser.add_argument("--html", help="also write an HTML report here")
+    parser.add_argument("--save-snapshot",
+                        help="save the inferred API shape here "
+                        "(JSON), as a drift baseline")
+    parser.add_argument("--compare-snapshot",
+                        help="compare today's inferred shape "
+                        "against a saved snapshot, report drift")
     args = parser.parse_args(argv)
 
     entries = load_har(args.har)
@@ -226,6 +319,23 @@ def main(argv=None) -> int:
               "and inferring the API shape from successful calls. "
               "Inferred findings are labeled as such.")
         violations, matched, results = check_no_spec(entries)
+    if args.save_snapshot or args.compare_snapshot:
+        snapshot = build_snapshot(entries)
+    if args.save_snapshot:
+        with open(args.save_snapshot, "w") as f:
+            json.dump(snapshot, f, indent=2)
+        print(f"Snapshot saved to {args.save_snapshot} "
+              f"({len(snapshot)} endpoint(s))")
+    if args.compare_snapshot:
+        with open(args.compare_snapshot) as f:
+            old_snapshot = json.load(f)
+        drift = compare_snapshot(old_snapshot, snapshot)
+        if drift:
+            print(f"DRIFT — {len(drift)} change(s) since snapshot:")
+            for line in drift:
+                print(f"  {line}")
+        else:
+            print("No drift — API shape matches the snapshot.")
     patterns = detect_patterns(entries, results)
     for p in patterns:
         print(f"PATTERN: {p['title']} — {p['evidence']}")
@@ -243,11 +353,16 @@ def main(argv=None) -> int:
               "unmatched entries were diagnosed in the report.")
         return 2
     if not violations:
-        print(f"OK — {matched} of {len(entries)} entries matched the "
-              "contract, no violations.")
+        if spec:
+            print(f"OK — {matched} of {len(entries)} entries matched "
+                  "the contract, no violations.")
+        else:
+            print(f"OK — {len(entries)} entries checked, "
+                  "no problems found.")
         return 0
-    print(f"{len(violations)} contract violation(s) "
-          f"across {matched} matched entries "
+    kind = "contract violation" if spec else "problem"
+    print(f"{len(violations)} {kind}(s) "
+          f"across {matched} checked entries "
           f"({len(entries)} total):\n")
     for v in violations:
         print(f"  {v}")

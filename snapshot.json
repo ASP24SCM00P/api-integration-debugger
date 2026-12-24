@@ -1,0 +1,32 @@
+{
+  "POST /api/v3/pet": {
+    "samples": 6,
+    "request": {
+      "id": {
+        "always": true,
+        "type": "integer",
+        "values": null
+      },
+      "name": {
+        "always": true,
+        "type": "string",
+        "values": null
+      },
+      "status": {
+        "always": true,
+        "type": "string",
+        "values": [
+          "available",
+          "pending"
+        ]
+      }
+    },
+    "response": {
+      "ok": {
+        "always": true,
+        "type": "boolean",
+        "values": null
+      }
+    }
+  }
+}
