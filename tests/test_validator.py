@@ -273,3 +273,34 @@ def test_miss_report_leaks_nothing():
     assert "POST" in report and "400" in report
     assert "field_1" in report and "segment_1" in report
     assert '"has_authorization_header": true' in report
+
+
+def test_miss_report_scrubs_diagnosis_titles():
+    from contract_debugger.cli import check, check_no_spec
+    from contract_debugger.scrub import render_miss_report
+    ok = [_entry(200, {"hivStatus": "negative", "id": i})
+          for i in (1, 2, 3)]
+    bad = _entry(400, {"id": 4})
+    entries = ok + [bad]
+    violations, matched, results = check_no_spec(entries)
+    # the violation must exist, or this test proves nothing
+    assert any(v.field == "hivStatus" for v in violations)
+    report = render_miss_report(results, entries)
+    assert "hivStatus" not in report
+    assert "negative" not in report
+    # same leak through the contract path
+    spec = {"openapi": "3.0.0", "info": {"title": "x"},
+            "paths": {"/pet": {"post": {
+                "requestBody": {"content": {
+                    "application/json": {"schema": {
+                        "type": "object",
+                        "properties": {
+                            "hivStatus": {"type": "string"}},
+                        "required": ["hivStatus"]}}}},
+                "responses": {"200": {"description": "ok"}}}}}}
+    entry = _entry(400, {"id": 4},
+                   url="https://api.example.com/pet")
+    violations, matched, results = check(spec, [entry])
+    assert any(v.field == "hivStatus" for v in violations)
+    report = render_miss_report(results, [entry])
+    assert "hivStatus" not in report

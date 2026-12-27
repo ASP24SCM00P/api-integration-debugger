@@ -8,6 +8,7 @@ reviews the file before submitting it anywhere — this module
 never sends anything.
 """
 import json
+import re
 from urllib.parse import urlparse
 
 
@@ -71,7 +72,9 @@ def scrub_results(results, entries):
                                   for part in v.field.split(".")),
                 "kind": v.kind,
             } for v in result["violations"]],
-            "diagnoses": [f["title"]
+            # titles can embed field names ("Required field
+            # 'hivStatus' is missing") — strip quoted parts
+            "diagnoses": [re.sub(r"'.*'", "'<field>'", f["title"])
                           for f in result.get("findings", [])],
         })
     return scrubbed

@@ -217,3 +217,18 @@ opens with Session patterns: auth cliff (credential expired
 mid-session), rate-limit onset, systematic drift on one field,
 latency degradation, and every-call-failed environment suspicion —
 each with evidence, meaning, and fix.
+
+
+## Report a miss
+
+If the tool diagnoses something wrong, generate a scrubbed report
+and paste it into a GitHub issue:
+
+```bash
+contract-debugger --har traffic.har --report-miss miss.md
+```
+
+Field names, values, and URL paths are replaced with placeholders —
+structure only. **Read the file before posting it** and describe
+what the right diagnosis was. Each real miss becomes a benchmark
+case, which is how the tool gets better.
