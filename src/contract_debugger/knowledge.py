@@ -11,10 +11,72 @@ likely_causes, checks (how to verify), fix.
 """
 
 
+# The trip every request takes. A failure stops the trip at one
+# step — everything after it never happened, which is the single
+# most useful thing a beginner can learn from a status code.
+STAGES = ["Your code", "CORS check", "Authentication",
+          "Validation", "Server logic"]
+
+
+def _stage(title, category):
+    t = title.lower()
+    if "cors" in t or "preflight" in t:
+        return 1
+    if category == "auth" or "401" in t or "403" in t:
+        return 2
+    if category == "contract":
+        return 3
+    if "rate" in t or "conflict" in t or "server" in t:
+        return 4
+    if category == "environment":
+        return 4
+    return 3
+
+
+# Why the rule exists — only where it is NOT obvious. A missing
+# required field needs no philosophy; CORS blocking a request
+# that "looks fine" does. Short, subtle, one idea each.
+_WHY = [
+    ("wrong type", "Worth knowing: the text '42' and the number "
+     "42 behave differently in code — one joins, the other adds. "
+     "That is why APIs check types instead of guessing."),
+    ("allowed values", "A fixed list means every screen and "
+     "report can trust the vocabulary — nobody invents a status "
+     "the rest of the system has never heard of."),
+    ("not in the contract", "Silently accepting unknown fields "
+     "would let a typo look like success while the data goes "
+     "nowhere. Rejecting them is how you find out."),
+    ("401", "Authentication runs before your data is even "
+     "looked at — strangers should learn nothing, not even "
+     "whether the data exists."),
+    ("403", "403 is different from 401: the credential works, "
+     "the permission does not. Different problem, different fix."),
+    ("cors", "This block happens in the browser, before the "
+     "real request is sent. It exists so a random website "
+     "cannot call APIs using your logged-in session."),
+    ("429", "The budget is shared fairness — without it, one "
+     "caller's retry storm becomes everyone else's outage."),
+    ("409", "The world changed between reading and writing; "
+     "refusing beats silently overwriting someone else's work."),
+    ("422", "Shape rules live in the contract, business rules "
+     "live in the server. 422 means the shape was fine."),
+]
+
+
+def _why(title, category):
+    t = title.lower()
+    for needle, text in _WHY:
+        if needle in t:
+            return text
+    return ""
+
+
 def _finding(title, category, expectation, causes, checks, fix):
     return {"title": title, "category": category,
             "expectation": expectation, "likely_causes": causes,
-            "checks": checks, "fix": fix}
+            "checks": checks, "fix": fix,
+            "stage": _stage(title, category),
+            "why": _why(title, category)}
 
 
 _CONTRACT = {

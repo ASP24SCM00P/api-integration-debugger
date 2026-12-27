@@ -7,6 +7,7 @@ import html
 import json
 
 from .glossary import LEARN_MORE, MORE_READING, glossify
+from .knowledge import STAGES
 
 
 def _esc(value) -> str:
@@ -135,6 +136,36 @@ _SENIOR_NOTE = {
 }
 
 
+def _journey_html(finding) -> str:
+    """The trip picture: a track with stations. Green = passed,
+    red = stopped here, grey = never reached."""
+    stage = finding.get("stage")
+    if stage is None:
+        return ""
+    cells = []
+    for i, name in enumerate(STAGES):
+        if i < stage:
+            cls, mark = "j-ok", "&#10003;"
+        elif i == stage:
+            cls, mark = "j-bad", "&#10007;"
+        else:
+            cls, mark = "j-never", str(i + 1)
+        cells.append(
+            f'<div class="j-station {cls}">'
+            f'<span class="j-dot">{mark}</span>'
+            f'<span class="j-name">{name}</span></div>')
+    pct = round(100 * stage / (len(STAGES) - 1))
+    never = STAGES[stage + 1:]
+    note = ""
+    if never:
+        note = (f'<p class="j-note">Stopped at '
+                f'<strong>{STAGES[stage]}</strong> — '
+                f'{" and ".join(never)} never happened. '
+                f'Whatever is wrong, it is not in there.</p>')
+    return (f'<div class="journey" style="--j-pct:{pct}%">'
+            + "".join(cells) + "</div>" + note)
+
+
 def _findings_html(findings) -> str:
     """Diagnosis, the way a senior walks a junior through it:
     what happened, the usual cause, what to do — in that order,
@@ -161,7 +192,9 @@ def _findings_html(findings) -> str:
     <div class="finding">
       <h4>{glossify(f['title'])}
         <span class="badge {owner_cls}">{owner}</span></h4>
+      {_journey_html(f)}
       <p class="what">{glossify(f['expectation'])}</p>
+      {f'<p class="why-rule">{glossify(f["why"])}</p>' if f.get("why") else ""}
       <p class="usual"><strong>Usually it's this:</strong> {usual}</p>
       {others_html}
       <p class="do-label">Do this</p>
@@ -271,11 +304,12 @@ def render_html(title: str, results: list, total_entries: int,
   table {{ border-collapse: collapse; width: 100%; margin: .75rem 0; }}
   th, td {{ text-align: left; padding: .4rem .6rem;
             border-bottom: 1px solid #eee; font-size: .92rem; }}
-  .cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }}
+  .cols {{ display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1rem; }}
   @media (max-width: 700px) {{ .cols {{ grid-template-columns: 1fr; }} }}
   pre {{ background: #14141f; color: #e8e8f0; border-radius: 8px;
-         padding: .9rem; overflow-x: auto; font-size: .85rem;
-         line-height: 1.45; }}
+         padding: .9rem; overflow: auto; font-size: .85rem;
+         line-height: 1.45; max-height: 420px;
+         white-space: pre-wrap; word-break: break-word; }}
   pre span {{ display: block; }}
   pre span.bad {{ background: rgba(255, 80, 80, .25);
                   border-radius: 3px; }}
@@ -325,6 +359,40 @@ def render_html(title: str, results: list, total_entries: int,
     .cards {{ flex-direction: column; }} }}
 
   .finding .what {{ font-size: .97rem; line-height: 1.55; }}
+  .journey {{ position: relative; display: flex;
+              justify-content: space-between;
+              margin: 1rem .4rem .4rem; }}
+  .journey::before {{ content: ""; position: absolute;
+              left: 10%; right: 10%; top: 13px; height: 3px;
+              border-radius: 2px; background: #e4e4ec; }}
+  .journey::after {{ content: ""; position: absolute;
+              left: 10%; top: 13px; height: 3px;
+              border-radius: 2px; background: #1d9e4b;
+              width: calc(var(--j-pct) * .8); }}
+  .j-station {{ position: relative; z-index: 1; flex: 1;
+              display: flex; flex-direction: column;
+              align-items: center; gap: .35rem;
+              text-align: center; }}
+  .j-dot {{ width: 26px; height: 26px; border-radius: 50%;
+              display: flex; align-items: center;
+              justify-content: center; font-size: .8rem;
+              font-weight: 700; background: #fff;
+              border: 2px solid #d8d8e2; color: #aaa; }}
+  .j-ok .j-dot {{ background: #1d9e4b; border-color: #1d9e4b;
+              color: #fff; }}
+  .j-bad .j-dot {{ background: #d93a3a; border-color: #d93a3a;
+              color: #fff; width: 30px; height: 30px;
+              font-size: .95rem; margin-top: -2px;
+              box-shadow: 0 0 0 5px #fde4e4; }}
+  .j-name {{ font-size: .78rem; color: #555; }}
+  .j-bad .j-name {{ color: #a11313; font-weight: 700; }}
+  .j-never .j-name {{ color: #b5b5c0;
+              text-decoration: line-through; }}
+  .j-note {{ font-size: .88rem; color: #555;
+              text-align: center; margin: .2rem 0 .6rem; }}
+  .why-rule {{ color: #555; font-size: .9rem;
+              line-height: 1.55; border-left: 2px solid #dcdcff;
+              padding-left: .7rem; margin: .5rem 0; }}
   .finding .usual {{ background: #fff8e8; border-radius: 8px;
                     padding: .55rem .8rem; font-size: .93rem; }}
   .finding details {{ margin: .4rem 0; font-size: .9rem;

@@ -351,3 +351,19 @@ def test_yaml_unquoted_status_code_full_check(tmp_path):
     assert matched == 1
     assert any(v.field == "name" and v.kind == "missing"
                for v in violations)
+
+
+def test_journey_and_why_rule():
+    from contract_debugger.knowledge import diagnose
+    from contract_debugger.report import render_html
+    entry = _entry(401, {"error": "unauthorized"})
+    findings = diagnose(entry, [])
+    assert findings and findings[0]["stage"] == 2  # auth
+    assert "before your data" in findings[0]["why"]
+    html = render_html("t", [{
+        "endpoint": "POST /pet", "url": "https://x/pet",
+        "status": 401, "request_json": {}, "response_json": {},
+        "violations": [], "findings": findings}], 1)
+    assert "j-bad" in html and "Authentication" in html
+    assert "never happened" in html
+    assert "why-rule" in html

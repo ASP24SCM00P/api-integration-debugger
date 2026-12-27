@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Swagger Petstore - OpenAPI 3.0 — contract report</title>
+<title>No contract — inferred from traffic — contract report</title>
 <style>
   body { font-family: -apple-system, "Segoe UI", sans-serif;
          margin: 2rem auto; max-width: 960px; padding: 0 1rem;
@@ -33,11 +33,12 @@
   table { border-collapse: collapse; width: 100%; margin: .75rem 0; }
   th, td { text-align: left; padding: .4rem .6rem;
             border-bottom: 1px solid #eee; font-size: .92rem; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .cols { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1rem; }
   @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
   pre { background: #14141f; color: #e8e8f0; border-radius: 8px;
-         padding: .9rem; overflow-x: auto; font-size: .85rem;
-         line-height: 1.45; }
+         padding: .9rem; overflow: auto; font-size: .85rem;
+         line-height: 1.45; max-height: 420px;
+         white-space: pre-wrap; word-break: break-word; }
   pre span { display: block; }
   pre span.bad { background: rgba(255, 80, 80, .25);
                   border-radius: 3px; }
@@ -87,6 +88,40 @@
     .cards { flex-direction: column; } }
 
   .finding .what { font-size: .97rem; line-height: 1.55; }
+  .journey { position: relative; display: flex;
+              justify-content: space-between;
+              margin: 1rem .4rem .4rem; }
+  .journey::before { content: ""; position: absolute;
+              left: 10%; right: 10%; top: 13px; height: 3px;
+              border-radius: 2px; background: #e4e4ec; }
+  .journey::after { content: ""; position: absolute;
+              left: 10%; top: 13px; height: 3px;
+              border-radius: 2px; background: #1d9e4b;
+              width: calc(var(--j-pct) * .8); }
+  .j-station { position: relative; z-index: 1; flex: 1;
+              display: flex; flex-direction: column;
+              align-items: center; gap: .35rem;
+              text-align: center; }
+  .j-dot { width: 26px; height: 26px; border-radius: 50%;
+              display: flex; align-items: center;
+              justify-content: center; font-size: .8rem;
+              font-weight: 700; background: #fff;
+              border: 2px solid #d8d8e2; color: #aaa; }
+  .j-ok .j-dot { background: #1d9e4b; border-color: #1d9e4b;
+              color: #fff; }
+  .j-bad .j-dot { background: #d93a3a; border-color: #d93a3a;
+              color: #fff; width: 30px; height: 30px;
+              font-size: .95rem; margin-top: -2px;
+              box-shadow: 0 0 0 5px #fde4e4; }
+  .j-name { font-size: .78rem; color: #555; }
+  .j-bad .j-name { color: #a11313; font-weight: 700; }
+  .j-never .j-name { color: #b5b5c0;
+              text-decoration: line-through; }
+  .j-note { font-size: .88rem; color: #555;
+              text-align: center; margin: .2rem 0 .6rem; }
+  .why-rule { color: #555; font-size: .9rem;
+              line-height: 1.55; border-left: 2px solid #dcdcff;
+              padding-left: .7rem; margin: .5rem 0; }
   .finding .usual { background: #fff8e8; border-radius: 8px;
                     padding: .55rem .8rem; font-size: .93rem; }
   .finding details { margin: .4rem 0; font-size: .9rem;
@@ -105,152 +140,495 @@
 </style>
 </head>
 <body>
-<h1>Swagger Petstore - OpenAPI 3.0 — contract report</h1>
+<h1>No contract — inferred from traffic — contract report</h1>
 <p class="muted">Dotted-underlined words have plain-English explanations — hover or tap them.</p>
 <div class="cards">
-  <div class="card"><div class="num">2</div>
-    <div class="label">entries matched (of 2)</div></div>
-  <div class="card"><div class="num">8</div>
+  <div class="card"><div class="num">16</div>
+    <div class="label">entries matched (of 16)</div></div>
+  <div class="card"><div class="num">4</div>
     <div class="label">contract violations</div></div>
-  <div class="card"><div class="num">0</div>
+  <div class="card"><div class="num">4</div>
     <div class="label">clean entries</div></div>
 </div>
 
 <div class="verdict verdict-bad">
-  <div class="score"><div class="score-num">0/2</div>
+  <div class="score"><div class="score-num">4/16</div>
     <div class="score-label">calls clean</div></div>
-  <div><h2 class="verdict-head">8 things broke the contract</h2>
-  <p class="verdict-sub">Fix first: POST /pet: Required field &#x27;photoUrls&#x27; is missing. The API expects &#x27;photoUrls&#x27; to always be present in the request.</p></div>
+  <div><h2 class="verdict-head">4 things broke the contract</h2>
+  <p class="verdict-sub">Fix first: GET /posts/{id}: Required field &#x27;userId&#x27; is missing. The API expects &#x27;userId&#x27; to always be present in the response.</p></div>
 </div>
-
+<section class="entry"><h2>Session patterns</h2><p class="muted">What the sequence of calls reveals that no single entry can.</p><div class="finding"><h4><span class="gloss" tabindex="0">Rate limit<span class="gloss-tip">A cap on how many requests you may make per minute/hour. Exceed it and the API returns 429 until the window resets.<br><br><a href="https://www.cloudflare.com/learning/bots/what-is-rate-limiting/" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: Rate limiting explained</a></span></span> kicked in</h4><p><strong>Evidence:</strong> First <span class="gloss" tabindex="0">429<span class="gloss-tip">HTTP status meaning &#x27;slow down.&#x27; You exceeded the API&#x27;s rate limit. The fix is backoff: wait, then retry, waiting longer each time.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 429 Too Many Requests</a></span></span> at entry 16 after 15 calls; 1 total.</p><p><strong>What it means:</strong> Calls succeeded until a quota window filled. Burst traffic or a retry loop usually does this.</p><p><strong>Fix:</strong> Add <span class="gloss" tabindex="0">backoff<span class="gloss-tip">Retrying with increasing waits (1s, 2s, 4s...) plus a little randomness. Prevents retry storms from keeping a struggling API down.</span></span> with jitter, cache repeat calls, and check for retry storms multiplying request volume.</p></div></section>
 
 <section>
-  <h2>POST /pet
-    <span class="badge fail">4 violation(s)</span></h2>
-  <p class="muted">https://petstore3.swagger.io/api/v3/pet &middot; HTTP 400</p>
+  <h2>GET /posts/{id}
+    <span class="badge ok">clean</span></h2>
+  <p class="muted">https://jsonplaceholder.typicode.com/posts/1 &middot; HTTP 200</p>
   <div class="aha"><span class="aha-label">What happened</span>
-    POST /pet: Required field &#x27;photoUrls&#x27; is missing. The API expects &#x27;photoUrls&#x27; to always be present in the request.</div>
-  <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>request</td><td><code>photoUrls</code></td><td>missing</td><td>present</td><td>absent</td></tr>
-<tr><td>request</td><td><code>id</code></td><td>type</td><td>integer</td><td>string &#x27;not-a-number&#x27;</td></tr>
-<tr><td>request</td><td><code>status</code></td><td>enum</td><td>one of [&#x27;available&#x27;, &#x27;pending&#x27;, &#x27;sold&#x27;]</td><td>&#x27;banana&#x27;</td></tr>
-<tr><td>request</td><td><code>extraField</code></td><td>unknown_field</td><td>not in contract (schema allows extras; flagged as drift)</td><td>True</td></tr></tbody></table>
-  <h3>Diagnosis</h3>
-    <div class="finding">
-      <h4>Required field &#x27;photoUrls&#x27; is missing
-        <span class="badge owner-you">Your code</span></h4>
-      <p class="what">The API expects &#x27;photoUrls&#x27; to always be present in the request.</p>
-      <p class="usual"><strong>Usually it's this:</strong> Field renamed upstream (camelCase vs snake_case is the classic)</p>
-      <details><summary>Other possibilities</summary><ul><li><span class="gloss" tabindex="0">Payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> built from a partial object / optional in the client model but required in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span></li><li>Different API version than the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> describes</li></ul></details>
-      <p class="do-label">Do this</p>
-      <ol class="do-steps"><li>Search the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> for a similarly named field</li><li>Compare the client model against the spec schema</li><li>Send &#x27;photoUrls&#x27;, or align the client model with the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</li></ol>
-      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
-    </div>
-    <div class="finding">
-      <h4>Field &#x27;id&#x27; has the wrong type
-        <span class="badge owner-you">Your code</span></h4>
-      <p class="what">The API expects integer for &#x27;id&#x27;; it received string &#x27;not-a-number&#x27;. Spec example: 10. Format: int64.</p>
-      <p class="usual"><strong>Usually it's this:</strong> Value serialized from a form, query string, or env var — everything arrives as a string</p>
-      <details><summary>Other possibilities</summary><ul><li>ID/amount handled as string in one system, number in another</li><li>JSON built by string concatenation instead of a serializer</li></ul></details>
-      <p class="do-label">Do this</p>
-      <ol class="do-steps"><li>Log the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> type at the call site, not just the value</li><li>Check whether an intermediate proxy re-serializes numbers as strings</li><li>Convert &#x27;id&#x27; to integer before sending.</li></ol>
-      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
-    </div>
-    <div class="finding">
-      <h4>Field &#x27;status&#x27; is outside the allowed values
-        <span class="badge owner-you">Your code</span></h4>
-      <p class="what">The API only accepts one of [&#x27;available&#x27;, &#x27;pending&#x27;, &#x27;sold&#x27;] for &#x27;status&#x27;; it received &#x27;banana&#x27;. Spec says: &quot;pet status in the store&quot;.</p>
-      <p class="usual"><strong>Usually it's this:</strong> Client uses its own status vocabulary, not the API&#x27;s</p>
-      <details><summary>Other possibilities</summary><ul><li>New value added on one side, <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> not updated</li><li>Case mismatch (&#x27;Available&#x27; vs &#x27;available&#x27;)</li></ul></details>
-      <p class="do-label">Do this</p>
-      <ol class="do-steps"><li>Compare the value against the spec <span class="gloss" tabindex="0">enum<span class="gloss-tip">A field that may only be one of a fixed list of values, like status: available | pending | sold. Anything else (&#x27;banana&#x27;) breaks the contract.</span></span> exactly, including case</li><li>Ask the API owner whether the value is new or wrong</li><li>Map the value to a <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> value, or update the contract deliberately if the new value is real.</li></ol>
-      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
-    </div>
-    <div class="finding">
-      <h4>Field &#x27;extraField&#x27; is not in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>
-        <span class="badge owner-you">Your code</span></h4>
-      <p class="what">The API does not declare this field; strict APIs reject it, lenient ones silently ignore it — either way the data goes nowhere.</p>
-      <p class="usual"><strong>Usually it's this:</strong> Renamed field: the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> name is different</p>
-      <details><summary>Other possibilities</summary><ul><li>Client sends its whole internal object instead of the API&#x27;s shape</li><li>Leftover field from an older API version</li></ul></details>
-      <p class="do-label">Do this</p>
-      <ol class="do-steps"><li>Look for a required field that is also missing — the pair usually means a rename</li><li>Diff the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> keys against the spec schema keys</li><li>Remove &#x27;extraField&#x27; or rename it to the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> field.</li></ol>
-      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
-    </div>
+    GET /posts/{id} worked as expected. Nothing to fix here.</div>
+  
+  
   <div class="cols">
-    <div><h3>Request</h3><pre><span>{</span>
-<span class="bad">  &quot;id&quot;: &quot;not-a-number&quot;,</span>
-<span>  &quot;name&quot;: &quot;Rex&quot;,</span>
-<span class="bad">  &quot;status&quot;: &quot;banana&quot;,</span>
-<span class="bad">  &quot;extraField&quot;: true</span>
-<span>}</span></pre></div>
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
     <div><h3>Response</h3><pre><span>{</span>
-<span>  &quot;code&quot;: 400,</span>
-<span>  &quot;message&quot;: &quot;Input error: unable to convert input to io.swagger.petstore.model.Pet&quot;</span>
+<span>  &quot;userId&quot;: 1,</span>
+<span>  &quot;id&quot;: 1,</span>
+<span>  &quot;title&quot;: &quot;sunt aut facere repellat provident occaecati excepturi optio reprehenderit&quot;,</span>
+<span>  &quot;body&quot;: &quot;quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto&quot;</span>
 <span>}</span></pre></div>
   </div>
 </section>
 <section>
-  <h2>POST /store/order
-    <span class="badge fail">4 violation(s)</span></h2>
-  <p class="muted">https://petstore3.swagger.io/api/v3/store/order &middot; HTTP 400</p>
+  <h2>GET /posts/{id}
+    <span class="badge ok">clean</span></h2>
+  <p class="muted">https://jsonplaceholder.typicode.com/posts/2 &middot; HTTP 200</p>
   <div class="aha"><span class="aha-label">What happened</span>
-    POST /store/order: Field &#x27;id&#x27; has the wrong type. The API expects integer for &#x27;id&#x27;; it received string &#x27;order-123&#x27;. Spec example: 10. Format: int64.</div>
-  <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>request</td><td><code>id</code></td><td>type</td><td>integer</td><td>string &#x27;order-123&#x27;</td></tr>
-<tr><td>request</td><td><code>quantity</code></td><td>type</td><td>integer</td><td>string &#x27;two&#x27;</td></tr>
-<tr><td>request</td><td><code>status</code></td><td>enum</td><td>one of [&#x27;placed&#x27;, &#x27;approved&#x27;, &#x27;delivered&#x27;]</td><td>&#x27;shipped&#x27;</td></tr>
-<tr><td>request</td><td><code>complete</code></td><td>type</td><td>boolean</td><td>string &#x27;yes&#x27;</td></tr></tbody></table>
+    GET /posts/{id} worked as expected. Nothing to fix here.</div>
+  
+  
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;userId&quot;: 1,</span>
+<span>  &quot;id&quot;: 2,</span>
+<span>  &quot;title&quot;: &quot;qui est esse&quot;,</span>
+<span>  &quot;body&quot;: &quot;est rerum tempore vitae\nsequi sint nihil reprehenderit dolor beatae ea dolores neque\nfugiat blanditiis voluptate porro vel nihil molestiae ut reiciendis\nqui aperiam non debitis possimus qui neque nisi nulla&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /posts/{id}
+    <span class="badge ok">clean</span></h2>
+  <p class="muted">https://jsonplaceholder.typicode.com/posts/3 &middot; HTTP 200</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /posts/{id} worked as expected. Nothing to fix here.</div>
+  
+  
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;userId&quot;: 1,</span>
+<span>  &quot;id&quot;: 3,</span>
+<span>  &quot;title&quot;: &quot;ea molestias quasi exercitationem repellat qui ipsa sit aut&quot;,</span>
+<span>  &quot;body&quot;: &quot;et iusto sed quo iure\nvoluptatem occaecati omnis eligendi aut ad\nvoluptatem doloribus vel accusantium quis pariatur\nmolestiae porro eius odio et labore et velit aut&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /posts/{id}
+    <span class="badge ok">clean</span></h2>
+  <p class="muted">https://jsonplaceholder.typicode.com/posts/4 &middot; HTTP 200</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /posts/{id} worked as expected. Nothing to fix here.</div>
+  
+  
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;userId&quot;: 1,</span>
+<span>  &quot;id&quot;: 4,</span>
+<span>  &quot;title&quot;: &quot;eum et est occaecati&quot;,</span>
+<span>  &quot;body&quot;: &quot;ullam et saepe reiciendis voluptatem adipisci\nsit amet autem assumenda provident rerum culpa\nquis hic commodi nesciunt rem tenetur doloremque ipsam iure\nquis sunt voluptatem rerum illo velit&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /posts/{id}
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://jsonplaceholder.typicode.com/posts/1 &middot; HTTP 304</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /posts/{id}: Redirect (304). The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</div>
+  
   <h3>Diagnosis</h3>
     <div class="finding">
-      <h4>Field &#x27;id&#x27; has the wrong type
-        <span class="badge owner-you">Your code</span></h4>
-      <p class="what">The API expects integer for &#x27;id&#x27;; it received string &#x27;order-123&#x27;. Spec example: 10. Format: int64.</p>
-      <p class="usual"><strong>Usually it's this:</strong> Value serialized from a form, query string, or env var — everything arrives as a string</p>
-      <details><summary>Other possibilities</summary><ul><li>ID/amount handled as string in one system, number in another</li><li>JSON built by string concatenation instead of a serializer</li></ul></details>
+      <h4>Redirect (304)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      <p class="what">The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Base URL moved (http-&gt;https, domain migration)</p>
+      <details><summary>Other possibilities</summary><ul><li>Auth <span class="gloss" tabindex="0">gateway<span class="gloss-tip">Infrastructure sitting in front of the API — auth, routing, rate limits. When it intercepts a call, you get its response (often an HTML login page), not the API&#x27;s.</span></span> redirecting to a login page</li><li>Trailing-slash canonicalization</li></ul></details>
       <p class="do-label">Do this</p>
-      <ol class="do-steps"><li>Log the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> type at the call site, not just the value</li><li>Check whether an intermediate proxy re-serializes numbers as strings</li><li>Convert &#x27;id&#x27; to integer before sending.</li></ol>
-      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
-    </div>
-    <div class="finding">
-      <h4>Field &#x27;quantity&#x27; has the wrong type
-        <span class="badge owner-you">Your code</span></h4>
-      <p class="what">The API expects integer for &#x27;quantity&#x27;; it received string &#x27;two&#x27;. Spec example: 7. Format: int32.</p>
-      <p class="usual"><strong>Usually it's this:</strong> Value serialized from a form, query string, or env var — everything arrives as a string</p>
-      <details><summary>Other possibilities</summary><ul><li>ID/amount handled as string in one system, number in another</li><li>JSON built by string concatenation instead of a serializer</li></ul></details>
-      <p class="do-label">Do this</p>
-      <ol class="do-steps"><li>Log the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> type at the call site, not just the value</li><li>Check whether an intermediate proxy re-serializes numbers as strings</li><li>Convert &#x27;quantity&#x27; to integer before sending.</li></ol>
-      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
-    </div>
-    <div class="finding">
-      <h4>Field &#x27;status&#x27; is outside the allowed values
-        <span class="badge owner-you">Your code</span></h4>
-      <p class="what">The API only accepts one of [&#x27;placed&#x27;, &#x27;approved&#x27;, &#x27;delivered&#x27;] for &#x27;status&#x27;; it received &#x27;shipped&#x27;. Spec says: &quot;Order Status&quot;. Spec example: &#x27;approved&#x27;.</p>
-      <p class="usual"><strong>Usually it's this:</strong> Client uses its own status vocabulary, not the API&#x27;s</p>
-      <details><summary>Other possibilities</summary><ul><li>New value added on one side, <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> not updated</li><li>Case mismatch (&#x27;Available&#x27; vs &#x27;available&#x27;)</li></ul></details>
-      <p class="do-label">Do this</p>
-      <ol class="do-steps"><li>Compare the value against the spec <span class="gloss" tabindex="0">enum<span class="gloss-tip">A field that may only be one of a fixed list of values, like status: available | pending | sold. Anything else (&#x27;banana&#x27;) breaks the contract.</span></span> exactly, including case</li><li>Ask the API owner whether the value is new or wrong</li><li>Map the value to a <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> value, or update the contract deliberately if the new value is real.</li></ol>
-      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
-    </div>
-    <div class="finding">
-      <h4>Field &#x27;complete&#x27; has the wrong type
-        <span class="badge owner-you">Your code</span></h4>
-      <p class="what">The API expects boolean for &#x27;complete&#x27;; it received string &#x27;yes&#x27;.</p>
-      <p class="usual"><strong>Usually it's this:</strong> Value serialized from a form, query string, or env var — everything arrives as a string</p>
-      <details><summary>Other possibilities</summary><ul><li>ID/amount handled as string in one system, number in another</li><li>JSON built by string concatenation instead of a serializer</li></ul></details>
-      <p class="do-label">Do this</p>
-      <ol class="do-steps"><li>Log the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> type at the call site, not just the value</li><li>Check whether an intermediate proxy re-serializes numbers as strings</li><li>Convert &#x27;complete&#x27; to boolean before sending.</li></ol>
-      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+      <ol class="do-steps"><li>Read the Location header in the capture</li><li>Call the redirect target directly and compare</li><li>Point the client at the final URL; never follow login redirects from an API client.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
     </div>
   <div class="cols">
-    <div><h3>Request</h3><pre><span>{</span>
-<span class="bad">  &quot;id&quot;: &quot;order-123&quot;,</span>
-<span>  &quot;petId&quot;: 1,</span>
-<span class="bad">  &quot;quantity&quot;: &quot;two&quot;,</span>
-<span class="bad">  &quot;status&quot;: &quot;shipped&quot;,</span>
-<span class="bad">  &quot;complete&quot;: &quot;yes&quot;</span>
-<span>}</span></pre></div>
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
     <div><h3>Response</h3><pre><span>{</span>
-<span>  &quot;code&quot;: 400,</span>
-<span>  &quot;message&quot;: &quot;Input error: unable to convert input to io.swagger.petstore.model.Order&quot;</span>
+<span>  &quot;userId&quot;: 1,</span>
+<span>  &quot;id&quot;: 1,</span>
+<span>  &quot;title&quot;: &quot;sunt aut facere repellat provident occaecati excepturi optio reprehenderit&quot;,</span>
+<span>  &quot;body&quot;: &quot;quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto&quot;</span>
 <span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /posts/{id}
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://jsonplaceholder.typicode.com/posts/2 &middot; HTTP 304</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /posts/{id}: Redirect (304). The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</div>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Redirect (304)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      <p class="what">The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Base URL moved (http-&gt;https, domain migration)</p>
+      <details><summary>Other possibilities</summary><ul><li>Auth <span class="gloss" tabindex="0">gateway<span class="gloss-tip">Infrastructure sitting in front of the API — auth, routing, rate limits. When it intercepts a call, you get its response (often an HTML login page), not the API&#x27;s.</span></span> redirecting to a login page</li><li>Trailing-slash canonicalization</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Read the Location header in the capture</li><li>Call the redirect target directly and compare</li><li>Point the client at the final URL; never follow login redirects from an API client.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;userId&quot;: 1,</span>
+<span>  &quot;id&quot;: 2,</span>
+<span>  &quot;title&quot;: &quot;qui est esse&quot;,</span>
+<span>  &quot;body&quot;: &quot;est rerum tempore vitae\nsequi sint nihil reprehenderit dolor beatae ea dolores neque\nfugiat blanditiis voluptate porro vel nihil molestiae ut reiciendis\nqui aperiam non debitis possimus qui neque nisi nulla&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /posts/{id}
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://jsonplaceholder.typicode.com/posts/3 &middot; HTTP 304</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /posts/{id}: Redirect (304). The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</div>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Redirect (304)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      <p class="what">The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Base URL moved (http-&gt;https, domain migration)</p>
+      <details><summary>Other possibilities</summary><ul><li>Auth <span class="gloss" tabindex="0">gateway<span class="gloss-tip">Infrastructure sitting in front of the API — auth, routing, rate limits. When it intercepts a call, you get its response (often an HTML login page), not the API&#x27;s.</span></span> redirecting to a login page</li><li>Trailing-slash canonicalization</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Read the Location header in the capture</li><li>Call the redirect target directly and compare</li><li>Point the client at the final URL; never follow login redirects from an API client.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;userId&quot;: 1,</span>
+<span>  &quot;id&quot;: 3,</span>
+<span>  &quot;title&quot;: &quot;ea molestias quasi exercitationem repellat qui ipsa sit aut&quot;,</span>
+<span>  &quot;body&quot;: &quot;et iusto sed quo iure\nvoluptatem occaecati omnis eligendi aut ad\nvoluptatem doloribus vel accusantium quis pariatur\nmolestiae porro eius odio et labore et velit aut&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /posts/{id}
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://jsonplaceholder.typicode.com/posts/4 &middot; HTTP 304</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /posts/{id}: Redirect (304). The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</div>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Redirect (304)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      <p class="what">The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Base URL moved (http-&gt;https, domain migration)</p>
+      <details><summary>Other possibilities</summary><ul><li>Auth <span class="gloss" tabindex="0">gateway<span class="gloss-tip">Infrastructure sitting in front of the API — auth, routing, rate limits. When it intercepts a call, you get its response (often an HTML login page), not the API&#x27;s.</span></span> redirecting to a login page</li><li>Trailing-slash canonicalization</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Read the Location header in the capture</li><li>Call the redirect target directly and compare</li><li>Point the client at the final URL; never follow login redirects from an API client.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;userId&quot;: 1,</span>
+<span>  &quot;id&quot;: 4,</span>
+<span>  &quot;title&quot;: &quot;eum et est occaecati&quot;,</span>
+<span>  &quot;body&quot;: &quot;ullam et saepe reiciendis voluptatem adipisci\nsit amet autem assumenda provident rerum culpa\nquis hic commodi nesciunt rem tenetur doloremque ipsam iure\nquis sunt voluptatem rerum illo velit&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /posts/{id}
+    <span class="badge fail">4 violation(s)</span></h2>
+  <p class="muted">https://jsonplaceholder.typicode.com/posts/99999 &middot; HTTP 404</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /posts/{id}: Required field &#x27;userId&#x27; is missing. The API expects &#x27;userId&#x27; to always be present in the response.</div>
+  <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>response</td><td><code>userId</code></td><td>missing</td><td>present in all 4 successful calls (inferred, no contract)</td><td>absent</td></tr>
+<tr><td>response</td><td><code>id</code></td><td>missing</td><td>present in all 4 successful calls (inferred, no contract)</td><td>absent</td></tr>
+<tr><td>response</td><td><code>title</code></td><td>missing</td><td>present in all 4 successful calls (inferred, no contract)</td><td>absent</td></tr>
+<tr><td>response</td><td><code>body</code></td><td>missing</td><td>present in all 4 successful calls (inferred, no contract)</td><td>absent</td></tr></tbody></table>
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Required field &#x27;userId&#x27; is missing
+        <span class="badge owner-you">Your code</span></h4>
+      <div class="journey" style="--j-pct:75%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Validation</span></div><div class="j-station j-never"><span class="j-dot">5</span><span class="j-name">Server logic</span></div></div><p class="j-note">Stopped at <strong>Validation</strong> — Server logic never happened. Whatever is wrong, it is not in there.</p>
+      <p class="what">The API expects &#x27;userId&#x27; to always be present in the response.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Field renamed upstream (camelCase vs snake_case is the classic)</p>
+      <details><summary>Other possibilities</summary><ul><li><span class="gloss" tabindex="0">Payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> built from a partial object / optional in the client model but required in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span></li><li>Different API version than the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> describes</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Search the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> for a similarly named field</li><li>Compare the client model against the spec schema</li><li>Send &#x27;userId&#x27;, or align the client model with the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+    </div>
+    <div class="finding">
+      <h4>Required field &#x27;id&#x27; is missing
+        <span class="badge owner-you">Your code</span></h4>
+      <div class="journey" style="--j-pct:75%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Validation</span></div><div class="j-station j-never"><span class="j-dot">5</span><span class="j-name">Server logic</span></div></div><p class="j-note">Stopped at <strong>Validation</strong> — Server logic never happened. Whatever is wrong, it is not in there.</p>
+      <p class="what">The API expects &#x27;id&#x27; to always be present in the response.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Field renamed upstream (camelCase vs snake_case is the classic)</p>
+      <details><summary>Other possibilities</summary><ul><li><span class="gloss" tabindex="0">Payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> built from a partial object / optional in the client model but required in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span></li><li>Different API version than the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> describes</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Search the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> for a similarly named field</li><li>Compare the client model against the spec schema</li><li>Send &#x27;id&#x27;, or align the client model with the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+    </div>
+    <div class="finding">
+      <h4>Required field &#x27;title&#x27; is missing
+        <span class="badge owner-you">Your code</span></h4>
+      <div class="journey" style="--j-pct:75%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Validation</span></div><div class="j-station j-never"><span class="j-dot">5</span><span class="j-name">Server logic</span></div></div><p class="j-note">Stopped at <strong>Validation</strong> — Server logic never happened. Whatever is wrong, it is not in there.</p>
+      <p class="what">The API expects &#x27;title&#x27; to always be present in the response.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Field renamed upstream (camelCase vs snake_case is the classic)</p>
+      <details><summary>Other possibilities</summary><ul><li><span class="gloss" tabindex="0">Payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> built from a partial object / optional in the client model but required in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span></li><li>Different API version than the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> describes</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Search the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> for a similarly named field</li><li>Compare the client model against the spec schema</li><li>Send &#x27;title&#x27;, or align the client model with the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+    </div>
+    <div class="finding">
+      <h4>Required field &#x27;body&#x27; is missing
+        <span class="badge owner-you">Your code</span></h4>
+      <div class="journey" style="--j-pct:75%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Validation</span></div><div class="j-station j-never"><span class="j-dot">5</span><span class="j-name">Server logic</span></div></div><p class="j-note">Stopped at <strong>Validation</strong> — Server logic never happened. Whatever is wrong, it is not in there.</p>
+      <p class="what">The API expects &#x27;body&#x27; to always be present in the response.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Field renamed upstream (camelCase vs snake_case is the classic)</p>
+      <details><summary>Other possibilities</summary><ul><li><span class="gloss" tabindex="0">Payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> built from a partial object / optional in the client model but required in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span></li><li>Different API version than the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> describes</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Search the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> for a similarly named field</li><li>Compare the client model against the spec schema</li><li>Send &#x27;body&#x27;, or align the client model with the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+    </div>
+    <div class="finding">
+      <h4>Not found (<span class="gloss" tabindex="0">404<span class="gloss-tip">HTTP status meaning &#x27;nothing here.&#x27; For APIs it&#x27;s often not a missing resource but a wrong base URL or missing version prefix like /api/v3.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 404 Not Found</a></span></span>)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      <p class="what">The API expects the exact base path + version + resource id from the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Wrong environment base URL (dev vs staging vs prod)</p>
+      <details><summary>Other possibilities</summary><ul><li>Missing version prefix (/api/v3) or an extra one</li><li>Resource id from a different environment&#x27;s database</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Compare the captured URL against the spec servers entry</li><li>Verify the id exists in this environment</li><li>Fix the base URL / version prefix / id source.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /user
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://api.github.com/user &middot; HTTP 401</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /user: Authentication failed (<span class="gloss" tabindex="0">401<span class="gloss-tip">HTTP status meaning &#x27;who are you?&#x27; — no valid credential arrived. Expired token, wrong-environment token, or the header never got sent.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 401 Unauthorized</a></span></span>). The API expects a valid credential on every request — usually an Authorization: Bearer &lt;token&gt; header.</div>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Authentication failed (<span class="gloss" tabindex="0">401<span class="gloss-tip">HTTP status meaning &#x27;who are you?&#x27; — no valid credential arrived. Expired token, wrong-environment token, or the header never got sent.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 401 Unauthorized</a></span></span>)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:50%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Authentication</span></div><div class="j-station j-never"><span class="j-dot">4</span><span class="j-name">Validation</span></div><div class="j-station j-never"><span class="j-dot">5</span><span class="j-name">Server logic</span></div></div><p class="j-note">Stopped at <strong>Authentication</strong> — Validation and Server logic never happened. Whatever is wrong, it is not in there.</p>
+      <p class="what">The API expects a valid credential on every request — usually an Authorization: Bearer &lt;token&gt; header.</p>
+      <p class="why-rule">Authentication runs before your data is even looked at — strangers should learn nothing, not even whether the data exists.</p>
+      <p class="usual"><strong>Usually it's this:</strong> No Authorization/api_key header in the captured request at all</p>
+      <details><summary>Other possibilities</summary><ul><li>No Authorization/api_key header in the captured request at all</li><li>Token expired (short-lived JWTs are the usual suspect)</li><li>Token for the wrong environment (dev token against prod)</li><li>Header stripped by a proxy or missing in this code path</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Decode the <span class="gloss" tabindex="0">JWT<span class="gloss-tip">JSON Web Token: a signed token carrying claims like who you are (sub), who issued it (iss), and when it expires (exp). Most 401s are an expired exp.<br><br><a href="https://jwt.io/introduction" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: jwt.io introduction</a></span></span> and check exp/aud/iss claims</li><li>Confirm the token was minted for this environment</li><li>Refresh the token / fix the credential for this environment.</li></ol>
+      <p class="senior-note"><span class="gloss" tabindex="0">401<span class="gloss-tip">HTTP status meaning &#x27;who are you?&#x27; — no valid credential arrived. Expired token, wrong-environment token, or the header never got sent.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 401 Unauthorized</a></span></span> means &#x27;who are you&#x27;, <span class="gloss" tabindex="0">403<span class="gloss-tip">HTTP status meaning &#x27;I know who you are, and no.&#x27; The credential is valid but lacks permission: wrong scope, IP blocklist, or someone else&#x27;s resource.<br><br><a href="https://top10.owasp.org/2021/A01_2021-Broken_Access_Control/" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: OWASP A01: Broken Access Control</a></span></span> means &#x27;not you&#x27;. Different problems, different fixes — never debug them the same way.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;message&quot;: &quot;Bad credentials&quot;,</span>
+<span>  &quot;documentation_url&quot;: &quot;https://docs.github.com/rest&quot;,</span>
+<span>  &quot;status&quot;: &quot;401&quot;</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>OPTIONS /user
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://api.github.com/user &middot; HTTP 204</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    OPTIONS /user: <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span> <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> passed. Preflight approved origin *; the real request should follow.</div>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4><span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span> <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> passed
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:25%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">CORS check</span></div><div class="j-station j-never"><span class="j-dot">3</span><span class="j-name">Authentication</span></div><div class="j-station j-never"><span class="j-dot">4</span><span class="j-name">Validation</span></div><div class="j-station j-never"><span class="j-dot">5</span><span class="j-name">Server logic</span></div></div><p class="j-note">Stopped at <strong>CORS check</strong> — Authentication and Validation and Server logic never happened. Whatever is wrong, it is not in there.</p>
+      <p class="what"><span class="gloss" tabindex="0">Preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> approved origin *; the real request should follow.</p>
+      <p class="why-rule">This block happens in the browser, before the real request is sent. It exists so a random website cannot call APIs using your logged-in session.</p>
+      <p class="usual"><strong>Usually it's this:</strong> If the real request still failed, the problem is downstream of <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span></p>
+      
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Find the following non-OPTIONS entry</li><li>Debug the real request, not <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span>.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
+  </div>
+</section>
+<section>
+  <h2>GET /api/data
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://example.com/api/data &middot; HTTP 404</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /api/data: Not found (<span class="gloss" tabindex="0">404<span class="gloss-tip">HTTP status meaning &#x27;nothing here.&#x27; For APIs it&#x27;s often not a missing resource but a wrong base URL or missing version prefix like /api/v3.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 404 Not Found</a></span></span>). The API expects the exact base path + version + resource id from the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</div>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Not found (<span class="gloss" tabindex="0">404<span class="gloss-tip">HTTP status meaning &#x27;nothing here.&#x27; For APIs it&#x27;s often not a missing resource but a wrong base URL or missing version prefix like /api/v3.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 404 Not Found</a></span></span>)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      <p class="what">The API expects the exact base path + version + resource id from the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Wrong environment base URL (dev vs staging vs prod)</p>
+      <details><summary>Other possibilities</summary><ul><li>Missing version prefix (/api/v3) or an extra one</li><li>Resource id from a different environment&#x27;s database</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Compare the captured URL against the spec servers entry</li><li>Verify the id exists in this environment</li><li>Fix the base URL / version prefix / id source.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
+  </div>
+</section>
+<section>
+  <h2>POST /posts
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://jsonplaceholder.typicode.com/posts &middot; HTTP 500</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    POST /posts: Server error (500). The API itself failed; the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> cannot tell you more than that the fault is upstream.</div>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Server error (500)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      <p class="what">The API itself failed; the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> cannot tell you more than that the fault is upstream.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Downstream dependency down (DB, queue, third-party API)</p>
+      <details><summary>Other possibilities</summary><ul><li>Bad deploy or config in this environment only</li><li><span class="gloss" tabindex="0">Payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> triggers an unhandled path server-side</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Retry once — transient vs deterministic</li><li>Check whether other endpoints fail too (environment vs <span class="gloss" tabindex="0">endpoint<span class="gloss-tip">One specific API address + method, like POST /pet. Think of it as one door into the API, each door expecting a specific shape of data.</span></span>)</li><li>Escalate to the API owner with timestamp + request id; add client retry with <span class="gloss" tabindex="0">backoff<span class="gloss-tip">Retrying with increasing waits (1s, 2s, 4s...) plus a little randomness. Prevents retry storms from keeping a struggling API down.</span></span> for <span class="gloss" tabindex="0">idempotent<span class="gloss-tip">Safe to repeat: doing it twice has the same effect as once. GET and PUT usually are; POST create usually isn&#x27;t — retrying it can create duplicates.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods#idempotent_methods" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: Idempotent methods</a></span></span> calls.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
+  </div>
+</section>
+<section>
+  <h2>GET /delay/{id}
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://httpbin.org/delay/3 &middot; HTTP 200</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /delay/{id}: Slow response (3254 ms). Integration timeouts are usually set well under this; slow calls become failed calls under load.</div>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Slow response (3254 ms)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      <p class="what">Integration timeouts are usually set well under this; slow calls become failed calls under load.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Cold start / overloaded environment</p>
+      <details><summary>Other possibilities</summary><ul><li>N+1 or unindexed query behind the <span class="gloss" tabindex="0">endpoint<span class="gloss-tip">One specific API address + method, like POST /pet. Think of it as one door into the API, each door expecting a specific shape of data.</span></span></li><li>Cross-region routing</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Compare timing across entries — all slow means environment, one slow means <span class="gloss" tabindex="0">endpoint<span class="gloss-tip">One specific API address + method, like POST /pet. Think of it as one door into the API, each door expecting a specific shape of data.</span></span></li><li>Check client timeout budget against p95, not average</li><li>Raise the issue with timings; set client timeouts from measured p95.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;args&quot;: {},</span>
+<span>  &quot;headers&quot;: {</span>
+<span>    &quot;Accept&quot;: &quot;*/*&quot;,</span>
+<span>    &quot;Accept-Encoding&quot;: &quot;gzip, deflate, br, zstd&quot;,</span>
+<span>    &quot;Accept-Language&quot;: &quot;en-US,en;q=0.9&quot;,</span>
+<span>    &quot;Host&quot;: &quot;httpbin.org&quot;,</span>
+<span>    &quot;Origin&quot;: &quot;https://jsonplaceholder.typicode.com&quot;,</span>
+<span>    &quot;Priority&quot;: &quot;u=1, i&quot;,</span>
+<span>    &quot;Referer&quot;: &quot;https://jsonplaceholder.typicode.com/&quot;,</span>
+<span>    &quot;Sec-Ch-Ua&quot;: &quot;\&quot;Google Chrome\&quot;;v=\&quot;149\&quot;, \&quot;Chromium\&quot;;v=\&quot;149\&quot;, \&quot;Not)A;Brand\&quot;;v=\&quot;24\&quot;&quot;,</span>
+<span>    &quot;Sec-Ch-Ua-Mobile&quot;: &quot;?0&quot;,</span>
+<span>    &quot;Sec-Ch-Ua-Platform&quot;: &quot;\&quot;macOS\&quot;&quot;,</span>
+<span>    &quot;Sec-Fetch-Dest&quot;: &quot;empty&quot;,</span>
+<span>    &quot;Sec-Fetch-Mode&quot;: &quot;cors&quot;,</span>
+<span>    &quot;Sec-Fetch-Site&quot;: &quot;cross-site&quot;,</span>
+<span>    &quot;User-Agent&quot;: &quot;Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36&quot;</span>
+<span>  },</span>
+<span>  &quot;method&quot;: &quot;GET&quot;,</span>
+<span>  &quot;origin&quot;: &quot;2603:900e:0:6b6:6806:32f4:8545:fb72&quot;,</span>
+<span>  &quot;url&quot;: &quot;https://httpbin.org/delay/3&quot;,</span>
+<span>  &quot;data&quot;: &quot;&quot;,</span>
+<span>  &quot;files&quot;: {},</span>
+<span>  &quot;form&quot;: {},</span>
+<span>  &quot;json&quot;: null</span>
+<span>}</span></pre></div>
+  </div>
+</section>
+<section>
+  <h2>GET /status/{id}
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://httpbin.org/status/500 &middot; HTTP 500</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /status/{id}: Server error (500). The API itself failed; the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> cannot tell you more than that the fault is upstream.</div>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Server error (500)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      <p class="what">The API itself failed; the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> cannot tell you more than that the fault is upstream.</p>
+      
+      <p class="usual"><strong>Usually it's this:</strong> Downstream dependency down (DB, queue, third-party API)</p>
+      <details><summary>Other possibilities</summary><ul><li>Bad deploy or config in this environment only</li><li><span class="gloss" tabindex="0">Payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> triggers an unhandled path server-side</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Retry once — transient vs deterministic</li><li>Check whether other endpoints fail too (environment vs <span class="gloss" tabindex="0">endpoint<span class="gloss-tip">One specific API address + method, like POST /pet. Think of it as one door into the API, each door expecting a specific shape of data.</span></span>)</li><li>Escalate to the API owner with timestamp + request id; add client retry with <span class="gloss" tabindex="0">backoff<span class="gloss-tip">Retrying with increasing waits (1s, 2s, 4s...) plus a little randomness. Prevents retry storms from keeping a struggling API down.</span></span> for <span class="gloss" tabindex="0">idempotent<span class="gloss-tip">Safe to repeat: doing it twice has the same effect as once. GET and PUT usually are; POST create usually isn&#x27;t — retrying it can create duplicates.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods#idempotent_methods" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: Idempotent methods</a></span></span> calls.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
+  </div>
+</section>
+<section>
+  <h2>GET /status/{id}
+    <span class="badge warn">needs attention</span></h2>
+  <p class="muted">https://httpbin.org/status/429 &middot; HTTP 429</p>
+  <div class="aha"><span class="aha-label">What happened</span>
+    GET /status/{id}: Rate limited (<span class="gloss" tabindex="0">429<span class="gloss-tip">HTTP status meaning &#x27;slow down.&#x27; You exceeded the API&#x27;s rate limit. The fix is backoff: wait, then retry, waiting longer each time.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 429 Too Many Requests</a></span></span>). The API expects callers to stay under a request budget and to back off when told.</div>
+  
+  <h3>Diagnosis</h3>
+    <div class="finding">
+      <h4>Rate limited (<span class="gloss" tabindex="0">429<span class="gloss-tip">HTTP status meaning &#x27;slow down.&#x27; You exceeded the API&#x27;s rate limit. The fix is backoff: wait, then retry, waiting longer each time.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 429 Too Many Requests</a></span></span>)
+        <span class="badge owner-env">Setup / environment</span></h4>
+      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      <p class="what">The API expects callers to stay under a request budget and to back off when told.</p>
+      <p class="why-rule">The budget is shared fairness — without it, one caller&#x27;s retry storm becomes everyone else&#x27;s outage.</p>
+      <p class="usual"><strong>Usually it's this:</strong> Retry storm without <span class="gloss" tabindex="0">backoff<span class="gloss-tip">Retrying with increasing waits (1s, 2s, 4s...) plus a little randomness. Prevents retry storms from keeping a struggling API down.</span></span></p>
+      <details><summary>Other possibilities</summary><ul><li>Shared API key across environments eating one quota</li><li>Polling loop tighter than the documented interval</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Read Retry-After / X-RateLimit headers in the capture</li><li>Count requests per minute from this client</li><li>Exponential <span class="gloss" tabindex="0">backoff<span class="gloss-tip">Retrying with increasing waits (1s, 2s, 4s...) plus a little randomness. Prevents retry storms from keeping a struggling API down.</span></span> with jitter; cache; separate keys per environment.</li></ol>
+      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+    </div>
+  <div class="cols">
+    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
   </div>
 </section>
 <section class="entry">
