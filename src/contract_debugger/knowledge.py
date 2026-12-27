@@ -29,6 +29,10 @@ def _stage(title, category):
     404/429 (often a gateway, before the app), slow-but-200
     (it did not fail at all)."""
     t = title.lower()
+    if "(405)" in t:
+        # wrong method is rejected at routing, before auth
+        # or validation — neither tick would be earned
+        return None
     if "cors preflight passed" in t or "slow response" in t:
         return None
     if "cors" in t or "preflight" in t:

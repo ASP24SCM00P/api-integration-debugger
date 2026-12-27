@@ -376,7 +376,7 @@ def test_journey_only_when_stage_known():
     assert all(x["stage"] is None or x["stage"] == 1
                for x in f)
     # redirect, 404, 429: often decided before the app
-    for status in (301, 404, 429):
+    for status in (301, 404, 405, 429):
         f = diagnose(_entry(status, {}), [])
         assert f and f[0]["stage"] is None, status
     # slow but successful: did not fail, no red X

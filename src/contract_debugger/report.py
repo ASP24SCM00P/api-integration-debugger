@@ -163,7 +163,9 @@ def _journey_html(finding) -> str:
                 f'{" and ".join(never)} never happened. '
                 f'Whatever is wrong, it is not in there.</p>')
     return (f'<div class="journey" style="--j-pct:{pct}%">'
-            + "".join(cells) + "</div>" + note)
+            + "".join(cells) + "</div>" + note +
+            '<p class="j-caption">Typical order — servers '
+            'do not all check in the same sequence.</p>')
 
 
 def _findings_html(findings) -> str:
@@ -390,6 +392,8 @@ def render_html(title: str, results: list, total_entries: int,
               text-decoration: line-through; }}
   .j-note {{ font-size: .88rem; color: #555;
               text-align: center; margin: .2rem 0 .6rem; }}
+  .j-caption {{ font-size: .75rem; color: #aaa;
+              text-align: center; margin: 0 0 .6rem; }}
   .why-rule {{ color: #555; font-size: .9rem;
               line-height: 1.55; border-left: 2px solid #dcdcff;
               padding-left: .7rem; margin: .5rem 0; }}

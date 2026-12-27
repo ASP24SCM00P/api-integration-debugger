@@ -164,7 +164,7 @@ def handle(request: dict):
             "protocolVersion": "2024-11-05",
             "capabilities": {"tools": {}},
             "serverInfo": {"name": "contract-debugger",
-                           "version": "0.5.1"},
+                           "version": "0.6.0"},
         }
     elif method == "tools/list":
         result = {"tools": TOOLS}
