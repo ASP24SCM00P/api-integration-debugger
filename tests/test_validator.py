@@ -304,3 +304,16 @@ def test_miss_report_scrubs_diagnosis_titles():
     assert any(v.field == "hivStatus" for v in violations)
     report = render_miss_report(results, [entry])
     assert "hivStatus" not in report
+
+
+def test_yaml_spec_loads(tmp_path):
+    pytest = __import__("pytest")
+    yaml = pytest.importorskip("yaml")
+    from contract_debugger.spec import load_spec
+    path = tmp_path / "spec.yaml"
+    path.write_text(yaml.safe_dump(
+        {"openapi": "3.0.0", "info": {"title": "YAML API"},
+         "paths": {"/pet": {"get": {"responses": {
+             "200": {"description": "ok"}}}}}}))
+    spec = load_spec(str(path))
+    assert spec["info"]["title"] == "YAML API"

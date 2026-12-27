@@ -1,5 +1,7 @@
 # API & Integration Debugger
 
+[![tests](https://github.com/ASP24SCM00P/api-integration-debugger/actions/workflows/tests.yml/badge.svg)](https://github.com/ASP24SCM00P/api-integration-debugger/actions/workflows/tests.yml)
+
 Catches contract drift between systems: compares real API traffic against
 the OpenAPI contract and reports exactly what mismatched — renamed fields,
 type changes, unknown enum values, missing required fields.
@@ -13,6 +15,9 @@ MCP server lets coding agents verify their own integration work.
 ```bash
 pip install contract-debugger
 ```
+
+Specs can be JSON or YAML. YAML needs the optional extra:
+`pip install 'contract-debugger[yaml]'`
 
 Capture traffic: browser DevTools → Network tab → reproduce the
 integration problem → right-click → "Save all as HAR with content".

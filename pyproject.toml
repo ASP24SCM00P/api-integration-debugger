@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "contract-debugger"
-version = "0.4.2"
+version = "0.5.0"
 description = "Catch API contract drift and diagnose integration failures: real traffic (HAR) vs OpenAPI contract, with plain-English root-cause diagnosis"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -18,6 +18,9 @@ classifiers = [
     "Topic :: Software Development :: Debuggers",
 ]
 dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6"]
 
 [project.urls]
 Homepage = "https://github.com/ASP24SCM00P/api-integration-debugger"

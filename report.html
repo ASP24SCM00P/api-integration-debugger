@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>No contract — inferred from traffic — contract report</title>
+<title>Swagger Petstore - OpenAPI 3.0 — contract report</title>
 <style>
   body { font-family: -apple-system, "Segoe UI", sans-serif;
          margin: 2rem auto; max-width: 960px; padding: 0 1rem;
@@ -105,69 +105,152 @@
 </style>
 </head>
 <body>
-<h1>No contract — inferred from traffic — contract report</h1>
+<h1>Swagger Petstore - OpenAPI 3.0 — contract report</h1>
 <p class="muted">Dotted-underlined words have plain-English explanations — hover or tap them.</p>
 <div class="cards">
   <div class="card"><div class="num">2</div>
     <div class="label">entries matched (of 2)</div></div>
-  <div class="card"><div class="num">0</div>
+  <div class="card"><div class="num">8</div>
     <div class="label">contract violations</div></div>
-  <div class="card"><div class="num">2</div>
+  <div class="card"><div class="num">0</div>
     <div class="label">clean entries</div></div>
 </div>
 
-<div class="verdict verdict-warn">
+<div class="verdict verdict-bad">
   <div class="score"><div class="score-num">0/2</div>
     <div class="score-label">calls clean</div></div>
-  <div><h2 class="verdict-head">2 calls need attention</h2>
-  <p class="verdict-sub">No <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> violations, but something is off. Start here: GET /search: No response captured. The request never completed — this is below the contract layer entirely.</p></div>
+  <div><h2 class="verdict-head">8 things broke the contract</h2>
+  <p class="verdict-sub">Fix first: POST /pet: Required field &#x27;photoUrls&#x27; is missing. The API expects &#x27;photoUrls&#x27; to always be present in the request.</p></div>
 </div>
 
 
 <section>
-  <h2>GET /search
-    <span class="badge warn">needs attention</span></h2>
-  <p class="muted">https://www.google.com/search?q=test &middot; HTTP 0</p>
+  <h2>POST /pet
+    <span class="badge fail">4 violation(s)</span></h2>
+  <p class="muted">https://petstore3.swagger.io/api/v3/pet &middot; HTTP 400</p>
   <div class="aha"><span class="aha-label">What happened</span>
-    GET /search: No response captured. The request never completed — this is below the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> layer entirely.</div>
-  
+    POST /pet: Required field &#x27;photoUrls&#x27; is missing. The API expects &#x27;photoUrls&#x27; to always be present in the request.</div>
+  <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>request</td><td><code>photoUrls</code></td><td>missing</td><td>present</td><td>absent</td></tr>
+<tr><td>request</td><td><code>id</code></td><td>type</td><td>integer</td><td>string &#x27;not-a-number&#x27;</td></tr>
+<tr><td>request</td><td><code>status</code></td><td>enum</td><td>one of [&#x27;available&#x27;, &#x27;pending&#x27;, &#x27;sold&#x27;]</td><td>&#x27;banana&#x27;</td></tr>
+<tr><td>request</td><td><code>extraField</code></td><td>unknown_field</td><td>not in contract (schema allows extras; flagged as drift)</td><td>True</td></tr></tbody></table>
   <h3>Diagnosis</h3>
     <div class="finding">
-      <h4>No response captured
-        <span class="badge owner-env">Setup / environment</span></h4>
-      <p class="what">The request never completed — this is below the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> layer entirely.</p>
-      <p class="usual"><strong>Usually it's this:</strong> <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span> <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> blocked the real request (browser only)</p>
-      <details><summary>Other possibilities</summary><ul><li>DNS/TLS failure, wrong host for the environment</li><li>Timeout or connection reset</li></ul></details>
+      <h4>Required field &#x27;photoUrls&#x27; is missing
+        <span class="badge owner-you">Your code</span></h4>
+      <p class="what">The API expects &#x27;photoUrls&#x27; to always be present in the request.</p>
+      <p class="usual"><strong>Usually it's this:</strong> Field renamed upstream (camelCase vs snake_case is the classic)</p>
+      <details><summary>Other possibilities</summary><ul><li><span class="gloss" tabindex="0">Payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> built from a partial object / optional in the client model but required in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span></li><li>Different API version than the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> describes</li></ul></details>
       <p class="do-label">Do this</p>
-      <ol class="do-steps"><li>Look for a failed OPTIONS <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> before this entry</li><li>Resolve the host and check the certificate</li><li>Fix <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span> allowlist / host / timeout, in that order of likelihood for browser clients.</li></ol>
-      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+      <ol class="do-steps"><li>Search the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> for a similarly named field</li><li>Compare the client model against the spec schema</li><li>Send &#x27;photoUrls&#x27;, or align the client model with the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+    </div>
+    <div class="finding">
+      <h4>Field &#x27;id&#x27; has the wrong type
+        <span class="badge owner-you">Your code</span></h4>
+      <p class="what">The API expects integer for &#x27;id&#x27;; it received string &#x27;not-a-number&#x27;. Spec example: 10. Format: int64.</p>
+      <p class="usual"><strong>Usually it's this:</strong> Value serialized from a form, query string, or env var — everything arrives as a string</p>
+      <details><summary>Other possibilities</summary><ul><li>ID/amount handled as string in one system, number in another</li><li>JSON built by string concatenation instead of a serializer</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Log the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> type at the call site, not just the value</li><li>Check whether an intermediate proxy re-serializes numbers as strings</li><li>Convert &#x27;id&#x27; to integer before sending.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+    </div>
+    <div class="finding">
+      <h4>Field &#x27;status&#x27; is outside the allowed values
+        <span class="badge owner-you">Your code</span></h4>
+      <p class="what">The API only accepts one of [&#x27;available&#x27;, &#x27;pending&#x27;, &#x27;sold&#x27;] for &#x27;status&#x27;; it received &#x27;banana&#x27;. Spec says: &quot;pet status in the store&quot;.</p>
+      <p class="usual"><strong>Usually it's this:</strong> Client uses its own status vocabulary, not the API&#x27;s</p>
+      <details><summary>Other possibilities</summary><ul><li>New value added on one side, <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> not updated</li><li>Case mismatch (&#x27;Available&#x27; vs &#x27;available&#x27;)</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Compare the value against the spec <span class="gloss" tabindex="0">enum<span class="gloss-tip">A field that may only be one of a fixed list of values, like status: available | pending | sold. Anything else (&#x27;banana&#x27;) breaks the contract.</span></span> exactly, including case</li><li>Ask the API owner whether the value is new or wrong</li><li>Map the value to a <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> value, or update the contract deliberately if the new value is real.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+    </div>
+    <div class="finding">
+      <h4>Field &#x27;extraField&#x27; is not in the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>
+        <span class="badge owner-you">Your code</span></h4>
+      <p class="what">The API does not declare this field; strict APIs reject it, lenient ones silently ignore it — either way the data goes nowhere.</p>
+      <p class="usual"><strong>Usually it's this:</strong> Renamed field: the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> name is different</p>
+      <details><summary>Other possibilities</summary><ul><li>Client sends its whole internal object instead of the API&#x27;s shape</li><li>Leftover field from an older API version</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Look for a required field that is also missing — the pair usually means a rename</li><li>Diff the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> keys against the spec schema keys</li><li>Remove &#x27;extraField&#x27; or rename it to the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> field.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
     </div>
   <div class="cols">
-    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
-    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Request</h3><pre><span>{</span>
+<span class="bad">  &quot;id&quot;: &quot;not-a-number&quot;,</span>
+<span>  &quot;name&quot;: &quot;Rex&quot;,</span>
+<span class="bad">  &quot;status&quot;: &quot;banana&quot;,</span>
+<span class="bad">  &quot;extraField&quot;: true</span>
+<span>}</span></pre></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;code&quot;: 400,</span>
+<span>  &quot;message&quot;: &quot;Input error: unable to convert input to io.swagger.petstore.model.Pet&quot;</span>
+<span>}</span></pre></div>
   </div>
 </section>
 <section>
-  <h2>OPTIONS /search
-    <span class="badge warn">needs attention</span></h2>
-  <p class="muted">https://www.google.com/search?q=test &middot; HTTP 405</p>
+  <h2>POST /store/order
+    <span class="badge fail">4 violation(s)</span></h2>
+  <p class="muted">https://petstore3.swagger.io/api/v3/store/order &middot; HTTP 400</p>
   <div class="aha"><span class="aha-label">What happened</span>
-    OPTIONS /search: <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span> <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> failed — browser blocked the call. Before a cross-origin call with custom headers, the browser sends an OPTIONS preflight. The API must answer with Access-Control-Allow-Origin (and allow the method/headers) or the browser kills the real request before it is sent.</div>
-  
+    POST /store/order: Field &#x27;id&#x27; has the wrong type. The API expects integer for &#x27;id&#x27;; it received string &#x27;order-123&#x27;. Spec example: 10. Format: int64.</div>
+  <table><thead><tr><th>Where</th><th>Field</th><th>Kind</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>request</td><td><code>id</code></td><td>type</td><td>integer</td><td>string &#x27;order-123&#x27;</td></tr>
+<tr><td>request</td><td><code>quantity</code></td><td>type</td><td>integer</td><td>string &#x27;two&#x27;</td></tr>
+<tr><td>request</td><td><code>status</code></td><td>enum</td><td>one of [&#x27;placed&#x27;, &#x27;approved&#x27;, &#x27;delivered&#x27;]</td><td>&#x27;shipped&#x27;</td></tr>
+<tr><td>request</td><td><code>complete</code></td><td>type</td><td>boolean</td><td>string &#x27;yes&#x27;</td></tr></tbody></table>
   <h3>Diagnosis</h3>
     <div class="finding">
-      <h4><span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span> <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> failed — browser blocked the call
-        <span class="badge owner-env">Setup / environment</span></h4>
-      <p class="what">Before a cross-origin call with custom headers, the browser sends an OPTIONS <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span>. The API must answer with Access-Control-Allow-Origin (and allow the method/headers) or the browser kills the real request before it is sent.</p>
-      <p class="usual"><strong>Usually it's this:</strong> <span class="gloss" tabindex="0">Preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> got HTTP 405 with no Access-Control-Allow-Origin header</p>
-      <details><summary>Other possibilities</summary><ul><li>API has no <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span> configuration (common for server-to-server APIs called from a browser)</li><li>Origin not on the API&#x27;s <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span> allowlist</li></ul></details>
+      <h4>Field &#x27;id&#x27; has the wrong type
+        <span class="badge owner-you">Your code</span></h4>
+      <p class="what">The API expects integer for &#x27;id&#x27;; it received string &#x27;order-123&#x27;. Spec example: 10. Format: int64.</p>
+      <p class="usual"><strong>Usually it's this:</strong> Value serialized from a form, query string, or env var — everything arrives as a string</p>
+      <details><summary>Other possibilities</summary><ul><li>ID/amount handled as string in one system, number in another</li><li>JSON built by string concatenation instead of a serializer</li></ul></details>
       <p class="do-label">Do this</p>
-      <ol class="do-steps"><li>Read the <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> response headers in the capture — look for Access-Control-Allow-*</li><li>Try the same call with curl: if it works there, it is <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span>, not the API</li><li>Add <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span> configuration on the API for this origin, or route browser calls through your own backend. The API itself is probably fine.</li></ol>
-      <p class="senior-note">If it works in one place and not another, the code is rarely the difference. Compare URLs, keys, and config between environments first.</p>
+      <ol class="do-steps"><li>Log the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> type at the call site, not just the value</li><li>Check whether an intermediate proxy re-serializes numbers as strings</li><li>Convert &#x27;id&#x27; to integer before sending.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+    </div>
+    <div class="finding">
+      <h4>Field &#x27;quantity&#x27; has the wrong type
+        <span class="badge owner-you">Your code</span></h4>
+      <p class="what">The API expects integer for &#x27;quantity&#x27;; it received string &#x27;two&#x27;. Spec example: 7. Format: int32.</p>
+      <p class="usual"><strong>Usually it's this:</strong> Value serialized from a form, query string, or env var — everything arrives as a string</p>
+      <details><summary>Other possibilities</summary><ul><li>ID/amount handled as string in one system, number in another</li><li>JSON built by string concatenation instead of a serializer</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Log the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> type at the call site, not just the value</li><li>Check whether an intermediate proxy re-serializes numbers as strings</li><li>Convert &#x27;quantity&#x27; to integer before sending.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+    </div>
+    <div class="finding">
+      <h4>Field &#x27;status&#x27; is outside the allowed values
+        <span class="badge owner-you">Your code</span></h4>
+      <p class="what">The API only accepts one of [&#x27;placed&#x27;, &#x27;approved&#x27;, &#x27;delivered&#x27;] for &#x27;status&#x27;; it received &#x27;shipped&#x27;. Spec says: &quot;Order Status&quot;. Spec example: &#x27;approved&#x27;.</p>
+      <p class="usual"><strong>Usually it's this:</strong> Client uses its own status vocabulary, not the API&#x27;s</p>
+      <details><summary>Other possibilities</summary><ul><li>New value added on one side, <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> not updated</li><li>Case mismatch (&#x27;Available&#x27; vs &#x27;available&#x27;)</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Compare the value against the spec <span class="gloss" tabindex="0">enum<span class="gloss-tip">A field that may only be one of a fixed list of values, like status: available | pending | sold. Anything else (&#x27;banana&#x27;) breaks the contract.</span></span> exactly, including case</li><li>Ask the API owner whether the value is new or wrong</li><li>Map the value to a <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span> value, or update the contract deliberately if the new value is real.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
+    </div>
+    <div class="finding">
+      <h4>Field &#x27;complete&#x27; has the wrong type
+        <span class="badge owner-you">Your code</span></h4>
+      <p class="what">The API expects boolean for &#x27;complete&#x27;; it received string &#x27;yes&#x27;.</p>
+      <p class="usual"><strong>Usually it's this:</strong> Value serialized from a form, query string, or env var — everything arrives as a string</p>
+      <details><summary>Other possibilities</summary><ul><li>ID/amount handled as string in one system, number in another</li><li>JSON built by string concatenation instead of a serializer</li></ul></details>
+      <p class="do-label">Do this</p>
+      <ol class="do-steps"><li>Log the <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> type at the call site, not just the value</li><li>Check whether an intermediate proxy re-serializes numbers as strings</li><li>Convert &#x27;complete&#x27; to boolean before sending.</li></ol>
+      <p class="senior-note">When the shape is wrong, compare your <span class="gloss" tabindex="0">payload<span class="gloss-tip">The actual data sent in a request (or returned in a response), usually JSON. Headers are the envelope; the payload is the letter inside.</span></span> against the spec field by field before touching logic. Nine times out of ten it is a rename, a type, or a version mismatch.</p>
     </div>
   <div class="cols">
-    <div><h3>Request</h3><p class="muted">No JSON body.</p></div>
-    <div><h3>Response</h3><p class="muted">No JSON body.</p></div>
+    <div><h3>Request</h3><pre><span>{</span>
+<span class="bad">  &quot;id&quot;: &quot;order-123&quot;,</span>
+<span>  &quot;petId&quot;: 1,</span>
+<span class="bad">  &quot;quantity&quot;: &quot;two&quot;,</span>
+<span class="bad">  &quot;status&quot;: &quot;shipped&quot;,</span>
+<span class="bad">  &quot;complete&quot;: &quot;yes&quot;</span>
+<span>}</span></pre></div>
+    <div><h3>Response</h3><pre><span>{</span>
+<span>  &quot;code&quot;: 400,</span>
+<span>  &quot;message&quot;: &quot;Input error: unable to convert input to io.swagger.petstore.model.Order&quot;</span>
+<span>}</span></pre></div>
   </div>
 </section>
 <section class="entry">

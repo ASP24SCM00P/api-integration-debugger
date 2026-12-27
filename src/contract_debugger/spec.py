@@ -1,4 +1,4 @@
-"""Load an OpenAPI spec (JSON) and match traffic entries to operations."""
+"""Load an OpenAPI spec (JSON or YAML) and match traffic."""
 import json
 import re
 from urllib.parse import urlparse
@@ -6,7 +6,21 @@ from urllib.parse import urlparse
 
 def load_spec(path: str) -> dict:
     with open(path) as f:
-        return json.load(f)
+        text = f.read()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    try:
+        import yaml
+    except ImportError:
+        raise SystemExit(
+            "This spec is not JSON. For YAML specs install the "
+            "optional extra: pip install 'contract-debugger[yaml]'")
+    spec = yaml.safe_load(text)
+    if not isinstance(spec, dict):
+        raise SystemExit(f"Could not parse spec: {path}")
+    return spec
 
 
 def _path_regex(template: str) -> re.Pattern:
