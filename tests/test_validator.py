@@ -367,3 +367,22 @@ def test_journey_and_why_rule():
     assert "j-bad" in html and "Authentication" in html
     assert "never happened" in html
     assert "why-rule" in html
+
+
+def test_journey_only_when_stage_known():
+    from contract_debugger.knowledge import diagnose
+    # no response: may never have left the browser
+    f = diagnose(_entry(0, None), [])
+    assert all(x["stage"] is None or x["stage"] == 1
+               for x in f)
+    # redirect, 404, 429: often decided before the app
+    for status in (301, 404, 429):
+        f = diagnose(_entry(status, {}), [])
+        assert f and f[0]["stage"] is None, status
+    # slow but successful: did not fail, no red X
+    slow = _entry(200, {"ok": True}); slow["time_ms"] = 9000
+    f = diagnose(slow, [])
+    assert all(x["stage"] is None for x in f)
+    # known stages still drawn
+    assert diagnose(_entry(401, {}), [])[0]["stage"] == 2
+    assert diagnose(_entry(500, {}), [])[0]["stage"] == 4

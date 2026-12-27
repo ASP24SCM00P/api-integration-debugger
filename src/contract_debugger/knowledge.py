@@ -19,18 +19,29 @@ STAGES = ["Your code", "CORS check", "Authentication",
 
 
 def _stage(title, category):
+    """Where the trip stopped — only when the evidence actually
+    says. A wrong picture teaches the opposite of the truth, so
+    unknown returns None and no picture is drawn.
+
+    Known: CORS/preflight (browser), 401/403 (auth), contract
+    violations and 422 (validation), 409/5xx (server logic).
+    Unknown: no response (may never have left), redirects,
+    404/429 (often a gateway, before the app), slow-but-200
+    (it did not fail at all)."""
     t = title.lower()
+    if "cors preflight passed" in t or "slow response" in t:
+        return None
     if "cors" in t or "preflight" in t:
         return 1
     if category == "auth" or "401" in t or "403" in t:
         return 2
-    if category == "contract":
+    if category == "contract" or "422" in t:
         return 3
-    if "rate" in t or "conflict" in t or "server" in t:
+    if "conflict" in t or "409" in t or "server error" in t \
+            or any(f"({code})" in t
+                   for code in (500, 502, 503, 504)):
         return 4
-    if category == "environment":
-        return 4
-    return 3
+    return None
 
 
 # Why the rule exists — only where it is NOT obvious. A missing

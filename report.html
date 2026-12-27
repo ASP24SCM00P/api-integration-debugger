@@ -242,7 +242,7 @@
     <div class="finding">
       <h4>Redirect (304)
         <span class="badge owner-env">Setup / environment</span></h4>
-      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      
       <p class="what">The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</p>
       
       <p class="usual"><strong>Usually it's this:</strong> Base URL moved (http-&gt;https, domain migration)</p>
@@ -272,7 +272,7 @@
     <div class="finding">
       <h4>Redirect (304)
         <span class="badge owner-env">Setup / environment</span></h4>
-      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      
       <p class="what">The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</p>
       
       <p class="usual"><strong>Usually it's this:</strong> Base URL moved (http-&gt;https, domain migration)</p>
@@ -302,7 +302,7 @@
     <div class="finding">
       <h4>Redirect (304)
         <span class="badge owner-env">Setup / environment</span></h4>
-      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      
       <p class="what">The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</p>
       
       <p class="usual"><strong>Usually it's this:</strong> Base URL moved (http-&gt;https, domain migration)</p>
@@ -332,7 +332,7 @@
     <div class="finding">
       <h4>Redirect (304)
         <span class="badge owner-env">Setup / environment</span></h4>
-      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      
       <p class="what">The API is sending the client elsewhere — APIs usually should not redirect; browsers and login pages do.</p>
       
       <p class="usual"><strong>Usually it's this:</strong> Base URL moved (http-&gt;https, domain migration)</p>
@@ -413,7 +413,7 @@
     <div class="finding">
       <h4>Not found (<span class="gloss" tabindex="0">404<span class="gloss-tip">HTTP status meaning &#x27;nothing here.&#x27; For APIs it&#x27;s often not a missing resource but a wrong base URL or missing version prefix like /api/v3.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 404 Not Found</a></span></span>)
         <span class="badge owner-env">Setup / environment</span></h4>
-      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      
       <p class="what">The API expects the exact base path + version + resource id from the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</p>
       
       <p class="usual"><strong>Usually it's this:</strong> Wrong environment base URL (dev vs staging vs prod)</p>
@@ -467,7 +467,7 @@
     <div class="finding">
       <h4><span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span> <span class="gloss" tabindex="0">preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> passed
         <span class="badge owner-env">Setup / environment</span></h4>
-      <div class="journey" style="--j-pct:25%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">CORS check</span></div><div class="j-station j-never"><span class="j-dot">3</span><span class="j-name">Authentication</span></div><div class="j-station j-never"><span class="j-dot">4</span><span class="j-name">Validation</span></div><div class="j-station j-never"><span class="j-dot">5</span><span class="j-name">Server logic</span></div></div><p class="j-note">Stopped at <strong>CORS check</strong> — Authentication and Validation and Server logic never happened. Whatever is wrong, it is not in there.</p>
+      
       <p class="what"><span class="gloss" tabindex="0">Preflight<span class="gloss-tip">Before a browser lets a page call an API on another domain with custom headers, it first sends a permission check: an OPTIONS request asking &#x27;is this allowed?&#x27; That check is the preflight. If the API doesn&#x27;t say yes, the browser blocks the real request — it never gets sent.<br><br><code>Browser --OPTIONS (may I?)--&gt; API<br>Browser &lt;--405, no permission-- API<br>Browser: real request BLOCKED, never sent</code><br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS preflight</a></span></span> approved origin *; the real request should follow.</p>
       <p class="why-rule">This block happens in the browser, before the real request is sent. It exists so a random website cannot call APIs using your logged-in session.</p>
       <p class="usual"><strong>Usually it's this:</strong> If the real request still failed, the problem is downstream of <span class="gloss" tabindex="0">CORS<span class="gloss-tip">Cross-Origin Resource Sharing. Browsers block pages from calling APIs on other domains unless the API explicitly allows it with Access-Control-Allow-Origin headers. It&#x27;s a browser safety rule, not an API failure — the same call from curl or a backend usually works.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: CORS guide</a></span></span></p>
@@ -492,7 +492,7 @@
     <div class="finding">
       <h4>Not found (<span class="gloss" tabindex="0">404<span class="gloss-tip">HTTP status meaning &#x27;nothing here.&#x27; For APIs it&#x27;s often not a missing resource but a wrong base URL or missing version prefix like /api/v3.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 404 Not Found</a></span></span>)
         <span class="badge owner-env">Setup / environment</span></h4>
-      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      
       <p class="what">The API expects the exact base path + version + resource id from the <span class="gloss" tabindex="0">contract<span class="gloss-tip">The agreement between caller and API: which fields exist, their types, and allowed values. Here it means the OpenAPI spec. &#x27;Contract drift&#x27; is when real traffic stops matching that agreement.</span></span>.</p>
       
       <p class="usual"><strong>Usually it's this:</strong> Wrong environment base URL (dev vs staging vs prod)</p>
@@ -542,7 +542,7 @@
     <div class="finding">
       <h4>Slow response (3254 ms)
         <span class="badge owner-env">Setup / environment</span></h4>
-      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      
       <p class="what">Integration timeouts are usually set well under this; slow calls become failed calls under load.</p>
       
       <p class="usual"><strong>Usually it's this:</strong> Cold start / overloaded environment</p>
@@ -617,7 +617,7 @@
     <div class="finding">
       <h4>Rate limited (<span class="gloss" tabindex="0">429<span class="gloss-tip">HTTP status meaning &#x27;slow down.&#x27; You exceeded the API&#x27;s rate limit. The fix is backoff: wait, then retry, waiting longer each time.<br><br><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429" target="_blank" rel="noopener" style="color:#9db4ff">Learn more: MDN: 429 Too Many Requests</a></span></span>)
         <span class="badge owner-env">Setup / environment</span></h4>
-      <div class="journey" style="--j-pct:100%"><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Your code</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">CORS check</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Authentication</span></div><div class="j-station j-ok"><span class="j-dot">&#10003;</span><span class="j-name">Validation</span></div><div class="j-station j-bad"><span class="j-dot">&#10007;</span><span class="j-name">Server logic</span></div></div>
+      
       <p class="what">The API expects callers to stay under a request budget and to back off when told.</p>
       <p class="why-rule">The budget is shared fairness — without it, one caller&#x27;s retry storm becomes everyone else&#x27;s outage.</p>
       <p class="usual"><strong>Usually it's this:</strong> Retry storm without <span class="gloss" tabindex="0">backoff<span class="gloss-tip">Retrying with increasing waits (1s, 2s, 4s...) plus a little randomness. Prevents retry storms from keeping a struggling API down.</span></span></p>
