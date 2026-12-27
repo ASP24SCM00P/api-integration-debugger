@@ -317,3 +317,37 @@ def test_yaml_spec_loads(tmp_path):
              "200": {"description": "ok"}}}}}}))
     spec = load_spec(str(path))
     assert spec["info"]["title"] == "YAML API"
+
+
+def test_yaml_unquoted_status_code_full_check(tmp_path):
+    pytest = __import__("pytest")
+    pytest.importorskip("yaml")
+    from contract_debugger.cli import check
+    from contract_debugger.spec import load_spec
+    path = tmp_path / "spec.yaml"
+    # written by hand: unquoted 200: is how people write YAML,
+    # and safe_dump would quote it, hiding the bug
+    path.write_text(
+        "openapi: 3.0.0\n"
+        "info: {title: YAML API, version: '1'}\n"
+        "paths:\n"
+        "  /pet:\n"
+        "    post:\n"
+        "      requestBody:\n"
+        "        content:\n"
+        "          application/json:\n"
+        "            schema:\n"
+        "              type: object\n"
+        "              properties:\n"
+        "                name: {type: string}\n"
+        "              required: [name]\n"
+        "      responses:\n"
+        "        200:\n"
+        "          description: ok\n")
+    spec = load_spec(str(path))
+    entry = _entry(400, {"id": 1},
+                   url="https://api.example.com/pet")
+    violations, matched, results = check(spec, [entry])
+    assert matched == 1
+    assert any(v.field == "name" and v.kind == "missing"
+               for v in violations)

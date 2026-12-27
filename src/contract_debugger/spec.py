@@ -20,7 +20,17 @@ def load_spec(path: str) -> dict:
     spec = yaml.safe_load(text)
     if not isinstance(spec, dict):
         raise SystemExit(f"Could not parse spec: {path}")
-    return spec
+    return _string_keys(spec)
+
+
+def _string_keys(node):
+    """YAML reads unquoted 200: as int; JSON keys are always text.
+    Normalize so the rest of the code sees one shape."""
+    if isinstance(node, dict):
+        return {str(k): _string_keys(v) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_string_keys(v) for v in node]
+    return node
 
 
 def _path_regex(template: str) -> re.Pattern:
