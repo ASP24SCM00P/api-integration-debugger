@@ -17,6 +17,7 @@ from .har import load_har
 from .knowledge import diagnose, diagnose_unmatched
 from .patterns import detect_patterns
 from .report import render_html
+from .scrub import render_miss_report
 from .spec import find_operation, load_spec, request_schema, response_schema
 from .validator import Violation, validate
 
@@ -304,6 +305,10 @@ def main(argv=None) -> int:
     parser.add_argument("--save-snapshot",
                         help="save the inferred API shape here "
                         "(JSON), as a drift baseline")
+    parser.add_argument("--report-miss",
+                        help="write a scrubbed miss report here "
+                        "(structure only, safe to review and "
+                        "paste into a GitHub issue)")
     parser.add_argument("--compare-snapshot",
                         help="compare today's inferred shape "
                         "against a saved snapshot, report drift")
@@ -337,6 +342,12 @@ def main(argv=None) -> int:
                 print(f"  {line}")
         else:
             print("No drift — API shape matches the snapshot.")
+    if args.report_miss:
+        with open(args.report_miss, "w") as f:
+            f.write(render_miss_report(results, entries))
+        print(f"Miss report written to {args.report_miss} — "
+              "review it, describe what the right diagnosis "
+              "was, then paste it into a GitHub issue.")
     patterns = detect_patterns(entries, results)
     for p in patterns:
         print(f"PATTERN: {p['title']} — {p['evidence']}")

@@ -244,3 +244,32 @@ def test_failed_calls_and_drift_fail_the_run(tmp_path):
     assert main(["--har", before, "--save-snapshot", snap]) == 0
     assert main(["--har", after,
                  "--compare-snapshot", snap]) == 1
+
+
+def test_miss_report_leaks_nothing():
+    from contract_debugger.cli import check_no_spec
+    from contract_debugger.scrub import render_miss_report
+    secret_entry = {
+        "method": "POST",
+        "url": "https://internal.acme-corp.example/"
+               "patients/12345/prescriptions",
+        "status": 400,
+        "request_json": {"patientName": "Jane Secret",
+                         "diagnosisCode": "topsecret-diagnosis",
+                         "ssn": "123-45-6789",
+                         "status": "classified-status"},
+        "response_json": {"error": "patient Jane Secret not found"},
+        "request_headers": {"Authorization": "Bearer sk-live-xyz"},
+        "response_headers": {}, "response_mime": "application/json",
+        "time_ms": 50}
+    violations, matched, results = check_no_spec([secret_entry])
+    report = render_miss_report(results, [secret_entry])
+    for leaked in ("Jane", "Secret", "topsecret", "123-45-6789",
+                   "classified-status", "acme-corp", "patients",
+                   "prescriptions", "patientName", "diagnosisCode",
+                   "ssn", "sk-live", "Bearer", "12345"):
+        assert leaked not in report, f"leaked: {leaked}"
+    # structure survives: method, status, placeholders, auth flag
+    assert "POST" in report and "400" in report
+    assert "field_1" in report and "segment_1" in report
+    assert '"has_authorization_header": true' in report
